@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="id" data-theme="{{ prefs.theme }}" data-motion="{{ prefs.motion }}"{% if current_user.is_authenticated %} data-role="{{ current_user.role }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{{ title|default('Masuk') }} | {{ setting('app.name') }}</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="{{ url_for('static', filename='images/icon.svg') }}">
+  {% for sheet in ('base', 'layout', 'components', 'pages') %}<link rel="stylesheet" href="{{ url_for('static', filename='css/' ~ sheet ~ '.css') }}">
+  {% endfor %}
+  {% block head %}{% endblock %}
+</head>
+{% block page %}{% endblock %}
+</html>

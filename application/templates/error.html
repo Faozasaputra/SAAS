@@ -1,0 +1,3 @@
+{% extends "document.html" %}
+{% set title = status %}
+{% block page %}<body><div class="backdrop"></div><main class="error-page"><h1>{{ message }}</h1><p class="muted">Kode {{ status }}</p><a class="btn primary" href="/">Buka dashboard</a></main></body>{% endblock %}

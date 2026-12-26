@@ -1,0 +1,53 @@
+{% extends "document.html" %}
+{% macro icon(name) %}<svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+{% block page %}
+<body data-script="{{ script }}" data-id="{{ record_id or '' }}" data-user="{{ {'name': current_user.full_name, 'role': current_user.role, 'photo': photo_url, 'prefs': prefs}|tojson|forceescape }}">
+  {% include "_icons.html" %}
+  <a class="skip" href="#content">Langsung ke isi</a>
+  <div class="backdrop"></div>
+  <div class="shell">
+    <button class="scrim" type="button" aria-label="Tutup menu" data-close-nav></button>
+    <aside class="sidebar" id="sidebar" aria-label="Menu utama">
+      <a class="brand" href="/">{% include "_logo.html" %}<div><strong>SAAS</strong><span>{{ setting('app.institution') }}</span></div></a>
+      <nav class="nav">
+        {% for group, items in menu.items() %}
+        <h2>{{ group }}</h2>
+        <ul>{% for item in items %}
+          <li><a href="{{ item.url }}" {% if request.path == item.url or (item.url != '/' and request.path.startswith(item.url ~ '/')) %}aria-current="page"{% endif %}>{{ icon(item.icon) }}{{ item.name }}</a></li>{% endfor %}
+        </ul>{% endfor %}
+      </nav>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <button class="icon-button menu-toggle" type="button" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false" data-open-nav>{{ icon('menu') }}</button>
+        <div class="search">
+          {{ icon('search') }}
+          <input type="search" id="global-search" placeholder="Cari kelas, mata kuliah{% if can('students.list') %}, mahasiswa{% endif %}" aria-label="Pencarian" autocomplete="off">
+          <div class="popover" id="search-results" hidden></div>
+        </div>
+        <div class="spacer"></div>
+        <button class="icon-button" type="button" id="theme" aria-label="Ganti tema">{{ icon('moon') }}</button>
+        <div class="anchor">
+          <button class="icon-button" type="button" id="bell" aria-label="Notifikasi" aria-expanded="false">{{ icon('bell') }}<span class="count" id="bell-count" hidden></span></button>
+          <div class="popover" id="bell-panel" hidden></div>
+        </div>
+        <div class="anchor">
+          <button class="profile" type="button" id="profile" aria-expanded="false" aria-label="Menu akun {{ current_user.full_name }}">
+            <span class="avatar" id="own-photo" aria-hidden="true">{% if photo_url %}<img src="{{ photo_url }}" alt="">{% else %}{{ current_user.full_name.split()[:2]|map('first')|join }}{% endif %}</span>
+            <span><strong class="small">{{ current_user.full_name }}</strong><br><span class="small muted">{{ {'admin': 'Administrator', 'dosen': 'Dosen', 'mahasiswa': 'Mahasiswa'}[current_user.role] }}</span></span>
+          </button>
+          <div class="popover" id="profile-panel" hidden>
+            <a href="/profil">Profil dan tampilan</a>
+            <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="menu-item" type="submit">{{ icon('logout') }}Keluar</button></form>
+          </div>
+        </div>
+      </div>
+      <main id="content" tabindex="-1">{% block content %}{% endblock %}</main>
+    </div>
+  </div>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <noscript><p class="notice warn">Aplikasi ini memerlukan JavaScript.</p></noscript>
+  {% block scripts %}{% endblock %}
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+{% endblock %}

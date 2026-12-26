@@ -1,0 +1,354 @@
+[
+ {
+  "name": "Halaman login",
+  "scenario": "Kosongkan isian, salah sandi, tampilkan sandi, lalu masuk",
+  "expected": "Pesan sesuai untuk setiap keadaan dan dashboard terbuka",
+  "actual": "Pesan sesuai untuk setiap keadaan dan dashboard terbuka",
+  "status": "PASSED",
+  "seconds": 4.9
+ },
+ {
+  "name": "Login responsif",
+  "scenario": "Buka login pada semua ukuran dan dua tema",
+  "expected": "Gambar gedung dan formulir tampil tanpa overflow",
+  "actual": "9 ukuran, dua tema",
+  "status": "PASSED",
+  "seconds": 17.6
+ },
+ {
+  "name": "Scene 3D dashboard",
+  "scenario": "Buka dashboard dengan WebGL aktif",
+  "expected": "Balok kaca tampil untuk setiap kelas",
+  "actual": "Canvas WebGL tampil dengan 7 balok kelas",
+  "status": "PASSED",
+  "seconds": 3.7
+ },
+ {
+  "name": "CRUD mahasiswa lewat form",
+  "scenario": "Validasi kosong, tambah nama berisi HTML, ubah, hapus",
+  "expected": "Validasi tampil, HTML tidak dieksekusi, data berubah lalu terhapus",
+  "actual": "Validasi tampil, HTML tidak dieksekusi, data berubah lalu terhapus",
+  "status": "PASSED",
+  "seconds": 2.7
+ },
+ {
+  "name": "Import Excel lewat form",
+  "scenario": "Unggah 2 baris, satu NIM ganda",
+  "expected": "Baris ganda ditolak, satu baris tersimpan",
+  "actual": "Baris ganda ditolak, satu baris tersimpan",
+  "status": "PASSED",
+  "seconds": 1.4
+ },
+ {
+  "name": "Input nilai",
+  "scenario": "Isi 80, 70, 90 lalu simpan. Coba nilai 120",
+  "expected": "Nilai akhir 80 dengan huruf B. Nilai 120 tidak bisa disimpan",
+  "actual": "Nilai akhir 80 dengan huruf B. Nilai 120 tidak bisa disimpan",
+  "status": "PASSED",
+  "seconds": 1.5
+ },
+ {
+  "name": "Daftar hadir",
+  "scenario": "Pilih kelas, isi sakit dengan keterangan, saring, cari, simpan, export",
+  "expected": "Tidak bisa disimpan sebelum lengkap. Data tersimpan dan berkas terunduh",
+  "actual": "Tidak bisa disimpan sebelum lengkap. Data tersimpan dan berkas terunduh",
+  "status": "PASSED",
+  "seconds": 1.5
+ },
+ {
+  "name": "Siklus alert",
+  "scenario": "Tandai diketahui lalu selesaikan dengan catatan",
+  "expected": "Status berubah dan pesan sukses tampil",
+  "actual": "Status berubah dan pesan sukses tampil",
+  "status": "PASSED",
+  "seconds": 1.4
+ },
+ {
+  "name": "Job manual dari web",
+  "scenario": "Jalankan Cek kesehatan sistem",
+  "expected": "Worker mengambil antrean dan status menjadi Berhasil",
+  "actual": "Worker mengambil antrean dan status menjadi Berhasil",
+  "status": "PASSED",
+  "seconds": 8.0
+ },
+ {
+  "name": "Unduh laporan",
+  "scenario": "Klik PDF dan Excel",
+  "expected": "Berkas terunduh",
+  "actual": "Berkas terunduh",
+  "status": "PASSED",
+  "seconds": 1.6
+ },
+ {
+  "name": "Validasi pengaturan",
+  "scenario": "Ubah bobot tugas menjadi 30 saja",
+  "expected": "Ditolak karena total bukan 100%",
+  "actual": "Ditolak karena total bukan 100%",
+  "status": "PASSED",
+  "seconds": 0.8
+ },
+ {
+  "name": "Pencarian global",
+  "scenario": "Ketik web lalu pilih dengan keyboard",
+  "expected": "Halaman kelas terbuka",
+  "actual": "Halaman kelas terbuka",
+  "status": "PASSED",
+  "seconds": 2.4
+ },
+ {
+  "name": "Pengaturan suara",
+  "scenario": "Matikan suara, picu peringatan, lalu aktifkan lagi",
+  "expected": "Tidak berbunyi saat dimatikan. Berbunyi satu kali saat diaktifkan",
+  "actual": "Tidak berbunyi saat dimatikan. Berbunyi satu kali saat diaktifkan",
+  "status": "PASSED",
+  "seconds": 1.4
+ },
+ {
+  "name": "Konsol browser",
+  "scenario": "Seluruh alur di atas",
+  "expected": "Tidak ada kesalahan JavaScript",
+  "actual": "Tidak ada kesalahan JavaScript",
+  "status": "PASSED",
+  "seconds": 0.0
+ },
+ {
+  "name": "Komposisi nilai",
+  "scenario": "Ubah UTS menjadi 30%, lalu UAS menjadi 50%",
+  "expected": "Tombol simpan terkunci sampai total 100%, lalu nilai dihitung ulang",
+  "actual": "Tombol simpan terkunci sampai total 100%, lalu nilai dihitung ulang",
+  "status": "PASSED",
+  "seconds": 1.7
+ },
+ {
+  "name": "Dosen membuat tugas",
+  "scenario": "Pilih kelas, isi formulir, terbitkan",
+  "expected": "Tugas tampil di daftar",
+  "actual": "Tugas tampil di daftar",
+  "status": "PASSED",
+  "seconds": 1.9
+ },
+ {
+  "name": "Mahasiswa mengumpulkan tugas",
+  "scenario": "Buka dari notifikasi, isi jawaban, lampirkan PDF",
+  "expected": "Pengumpulan tersimpan dan umpan balik visual tampil",
+  "actual": "Pengumpulan tersimpan dan umpan balik visual tampil",
+  "status": "PASSED",
+  "seconds": 2.2
+ },
+ {
+  "name": "Dosen menilai tugas",
+  "scenario": "Lihat jawaban, beri 87,5 dan feedback",
+  "expected": "Mahasiswa melihat nilai dan feedback, pengumpulan terkunci",
+  "actual": "Mahasiswa melihat nilai dan feedback, pengumpulan terkunci",
+  "status": "PASSED",
+  "seconds": 2.0
+ },
+ {
+  "name": "Foto profil",
+  "scenario": "Tolak berkas teks, potong dan simpan foto, lihat di daftar hadir, hapus",
+  "expected": "Foto tampil di navbar dan daftar hadir dosen, lalu terhapus",
+  "actual": "Foto tampil di navbar dan daftar hadir dosen, lalu terhapus",
+  "status": "PASSED",
+  "seconds": 2.4
+ },
+ {
+  "name": "Konsol browser alur tugas",
+  "scenario": "Alur dosen dan mahasiswa di atas",
+  "expected": "Tidak ada kesalahan JavaScript",
+  "actual": "Tidak ada kesalahan JavaScript",
+  "status": "PASSED",
+  "seconds": 0.0
+ },
+ {
+  "name": "Konsol browser alur tugas",
+  "scenario": "Alur dosen dan mahasiswa di atas",
+  "expected": "Tidak ada kesalahan JavaScript",
+  "actual": "Tidak ada kesalahan JavaScript",
+  "status": "PASSED",
+  "seconds": 0.0
+ },
+ {
+  "name": "Berkas nilai diproses worker",
+  "scenario": "Unggah CSV berisi 2 baris benar dan 1 NIM salah",
+  "expected": "Worker menghitung 20/40/40, huruf, status, dan membuat laporan",
+  "actual": "84 (B, Lulus) dan 46 (D, Gagal). Laporan terunduh",
+  "status": "PASSED",
+  "seconds": 9.5
+ },
+ {
+  "name": "Kelola notifikasi",
+  "scenario": "Baca, batal baca, hapus satu, pilih semua, hapus semua, muat ulang",
+  "expected": "Semua tindakan tersimpan di database",
+  "actual": "5 notifikasi dikelola dan terhapus permanen",
+  "status": "PASSED",
+  "seconds": 4.3
+ },
+ {
+  "name": "Alarm kehadiran",
+  "scenario": "Turunkan kehadiran di bawah 75% saat mahasiswa membuka dashboard",
+  "expected": "Notifikasi muncul dan suara berbunyi satu kali",
+  "actual": "Satu nada critical dalam dua putaran pemeriksaan",
+  "status": "PASSED",
+  "seconds": 65.2
+ },
+ {
+  "name": "Tema tersimpan",
+  "scenario": "Ganti ke gelap, keluar, masuk di browser baru",
+  "expected": "Tema gelap tetap berlaku karena disimpan di database",
+  "actual": "Tema gelap tetap berlaku karena disimpan di database",
+  "status": "PASSED",
+  "seconds": 4.2
+ },
+ {
+  "name": "Animasi mengikuti preferensi",
+  "scenario": "Dosen mulai dari minimal, pilih nonaktif",
+  "expected": "Tidak ada animasi setelah dinonaktifkan",
+  "actual": "Tidak ada animasi setelah dinonaktifkan",
+  "status": "PASSED",
+  "seconds": 3.7
+ },
+ {
+  "name": "Identitas visual peran",
+  "scenario": "Buka dashboard tiga peran pada dua tema",
+  "expected": "Setiap peran memiliki warna dan susunan sendiri",
+  "actual": "Enam tampilan berbeda untuk tiga peran dan dua tema",
+  "status": "PASSED",
+  "seconds": 22.5
+ },
+ {
+  "name": "Responsif 360x800",
+  "scenario": "Buka 27 halaman administrator",
+  "expected": "Tidak ada overflow, elemen terpotong, atau tombol di bawah 24 px",
+  "actual": "27 halaman tanpa overflow",
+  "status": "PASSED",
+  "seconds": 20.9
+ },
+ {
+  "name": "Responsif 390x844",
+  "scenario": "Buka 27 halaman administrator",
+  "expected": "Tidak ada overflow, elemen terpotong, atau tombol di bawah 24 px",
+  "actual": "27 halaman tanpa overflow",
+  "status": "PASSED",
+  "seconds": 23.1
+ },
+ {
+  "name": "Responsif 576x900",
+  "scenario": "Buka 27 halaman administrator",
+  "expected": "Tidak ada overflow, elemen terpotong, atau tombol di bawah 24 px",
+  "actual": "27 halaman tanpa overflow",
+  "status": "PASSED",
+  "seconds": 20.5
+ },
+ {
+  "name": "Responsif 768x1024",
+  "scenario": "Buka 27 halaman administrator",
+  "expected": "Tidak ada overflow, elemen terpotong, atau tombol di bawah 24 px",
+  "actual": "27 halaman tanpa overflow",
+  "status": "PASSED",
+  "seconds": 23.9
+ },
+ {
+  "name": "Responsif 1024x768",
+  "scenario": "Buka 27 halaman administrator",
+  "expected": "Tidak ada overflow, elemen terpotong, atau tombol di bawah 24 px",
+  "actual": "27 halaman tanpa overflow",
+  "status": "PASSED",
+  "seconds": 20.9
+ },
+ {
+  "name": "Responsif 1366x768",
+  "scenario": "Buka 27 halaman administrator",
+  "expected": "Tidak ada overflow, elemen terpotong, atau tombol di bawah 24 px",
+  "actual": "27 halaman tanpa overflow",
+  "status": "PASSED",
+  "seconds": 21.6
+ },
+ {
+  "name": "Responsif 1440x900",
+  "scenario": "Buka 27 halaman administrator",
+  "expected": "Tidak ada overflow, elemen terpotong, atau tombol di bawah 24 px",
+  "actual": "27 halaman tanpa overflow",
+  "status": "PASSED",
+  "seconds": 21.7
+ },
+ {
+  "name": "Responsif 1920x1080",
+  "scenario": "Buka 27 halaman administrator",
+  "expected": "Tidak ada overflow, elemen terpotong, atau tombol di bawah 24 px",
+  "actual": "27 halaman tanpa overflow",
+  "status": "PASSED",
+  "seconds": 22.3
+ },
+ {
+  "name": "Responsif 844x390",
+  "scenario": "Buka 27 halaman administrator",
+  "expected": "Tidak ada overflow, elemen terpotong, atau tombol di bawah 24 px",
+  "actual": "27 halaman tanpa overflow",
+  "status": "PASSED",
+  "seconds": 24.5
+ },
+ {
+  "name": "Menu seluler",
+  "scenario": "Buka menu pada 390 px lalu pilih Presensi",
+  "expected": "Menu terbuka dan halaman berpindah",
+  "actual": "Menu terbuka dan halaman berpindah",
+  "status": "PASSED",
+  "seconds": 3.0
+ },
+ {
+  "name": "Tampilan peran 0510018801",
+  "scenario": "Buka 15 halaman pada 7 ukuran layar dan coba /pengaturan",
+  "expected": "Halaman tampil, menu terlarang tidak ada, /pengaturan ditolak 403",
+  "actual": "Halaman tampil, menu terlarang tidak ada, /pengaturan ditolak 403",
+  "status": "PASSED",
+  "seconds": 84.3
+ },
+ {
+  "name": "Tampilan peran 24010001",
+  "scenario": "Buka 15 halaman pada 7 ukuran layar dan coba /pengaturan",
+  "expected": "Halaman tampil, menu terlarang tidak ada, /pengaturan ditolak 403",
+  "actual": "Halaman tampil, menu terlarang tidak ada, /pengaturan ditolak 403",
+  "status": "PASSED",
+  "seconds": 80.0
+ },
+ {
+  "name": "Fallback tanpa WebGL",
+  "scenario": "Buka dashboard dengan WebGL dimatikan",
+  "expected": "Grafik batang 2D dengan data yang sama tampil",
+  "actual": "Grafik batang 2D dengan data yang sama tampil",
+  "status": "PASSED",
+  "seconds": 0.9
+ },
+ {
+  "name": "Reduced motion",
+  "scenario": "Buka dashboard dengan prefers-reduced-motion",
+  "expected": "Scene tampil langsung tanpa animasi naik",
+  "actual": "Scene tampil langsung tanpa animasi naik",
+  "status": "PASSED",
+  "seconds": 2.8
+ },
+ {
+  "name": "Waktu muat dashboard",
+  "scenario": "Muat dashboard di server lokal",
+  "expected": "DOMContentLoaded di bawah 3 detik",
+  "actual": "HTML 11 ms, DOMContentLoaded 79 ms",
+  "status": "PASSED",
+  "seconds": 1.6
+ },
+ {
+  "name": "Waktu respons API",
+  "scenario": "Panggil lima endpoint utama",
+  "expected": "Setiap respons di bawah 1 detik",
+  "actual": "/dashboard 72 ms, /students 18 ms, /attendance 77 ms, /grades 98 ms, /alerts 43 ms",
+  "status": "PASSED",
+  "seconds": 0.4
+ },
+ {
+  "name": "Animasi 3D dashboard",
+  "scenario": "Biarkan diam, klik Jeda animasi, lalu gulir sampai scene tidak terlihat",
+  "expected": "Bergerak terus, berhenti saat dijeda dan saat tidak terlihat",
+  "actual": "Bergerak: 430 draw call. Dijeda: 0. Di luar layar: 0",
+  "status": "PASSED",
+  "seconds": 10.9
+ }
+]

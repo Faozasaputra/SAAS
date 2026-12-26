@@ -1,0 +1,68 @@
+/* Bidang warna di belakang panel kaca. Tanpa ini efek blur tidak terlihat. */
+.backdrop { position: fixed; inset: 0; z-index: -1; background: radial-gradient(600px 520px at 4% 12%, var(--glow-a), transparent 70%), radial-gradient(760px 420px at 74% -6%, var(--glow-b), transparent 70%), var(--paper); }
+.shell { display: grid; grid-template-columns: calc(var(--sidebar) + 28px) minmax(0, 1fr); min-height: 100vh; }
+
+.sidebar { position: fixed; inset: 14px auto 14px 14px; width: var(--sidebar); display: flex; flex-direction: column; z-index: 40; color: var(--side-ink);
+  background: var(--side); backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--side-line); border-radius: var(--radius-l); box-shadow: var(--shadow-float); }
+.brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 14px; color: inherit; text-decoration: none; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.brand strong { display: block; font-size: 1.05rem; letter-spacing: -.01em; }
+.brand span { display: block; font-size: .8rem; line-height: 1.3; color: var(--side-muted); }
+.nav { overflow-y: auto; padding: 4px 12px 16px; flex: 1; scrollbar-width: thin; scrollbar-color: rgb(128 140 136 / 45%) transparent; }
+.nav h2 { font-size: .8rem; font-weight: 600; color: var(--side-muted); padding: 14px 10px 4px; letter-spacing: 0; }
+.nav a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; min-height: 40px; border-radius: 10px; color: inherit; text-decoration: none; font-weight: 500; font-size: .93rem; transition: background-color var(--quick); }
+.nav a:hover { background: var(--side-hover); }
+.nav a[aria-current] { background: var(--side-current); color: var(--side-current-ink); font-weight: 700; }
+
+.main { grid-column: 2; min-width: 0; padding: 14px var(--gap) 48px 14px; }
+.topbar { position: sticky; top: 14px; z-index: 30; display: flex; align-items: center; gap: 6px; padding: 8px 10px 8px 16px; margin-bottom: var(--gap);
+  background: var(--glass); backdrop-filter: blur(16px) saturate(150%); border: 1px solid var(--glass-line); border-radius: 16px; box-shadow: var(--shadow); }
+.topbar .spacer { flex: 1; }
+.search { position: relative; flex: 0 1 380px; min-width: 0; }
+.search input { width: 100%; height: 40px; border: 1px solid transparent; background: light-dark(rgb(255 255 255 / 75%), rgb(255 255 255 / 6%)); border-radius: 10px; padding: 0 12px 0 40px; text-overflow: ellipsis; }
+.search > .icon { position: absolute; left: 11px; top: 10px; color: var(--ink-2); pointer-events: none; }
+.popover { position: absolute; top: calc(100% + 12px); right: 0; width: min(390px, calc(100vw - 32px)); max-height: min(70vh, 540px); overflow: auto; padding: 8px;
+  background: color-mix(in srgb, var(--raised) 96%, transparent); backdrop-filter: blur(18px); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-float); }
+.search .popover { left: 0; right: auto; }
+.popover a, .popover .row { display: block; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--ink); overflow-wrap: anywhere; }
+.popover a:hover, .popover a:focus-visible { background: var(--accent-soft); }
+.popover a strong { display: block; font-size: .92rem; }
+.popover header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; gap: 8px; }
+.anchor { position: relative; }
+.icon-button { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; position: relative; flex: none; }
+.icon-button:hover { background: var(--hover); }
+.count { position: absolute; top: 1px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--red-solid); color: #fff; font-size: .72rem; font-weight: 700; line-height: 18px; text-align: center; }
+.profile { display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 4px 8px 4px 4px; border-radius: 10px; text-align: left; line-height: 1.25; }
+.profile:hover { background: var(--hover); }
+.avatar { width: 38px; height: 38px; border-radius: 50%; display: inline-grid; place-items: center; flex: none; overflow: hidden; background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; font-size: .84rem; letter-spacing: .01em; box-shadow: inset 0 0 0 1px light-dark(rgb(16 35 30 / 10%), rgb(255 255 255 / 12%)); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar.large { width: 116px; height: 116px; font-size: 2.1rem; }
+.person { display: flex; align-items: center; gap: 12px; min-width: 0; text-align: left; }
+.person > div { min-width: 0; overflow-wrap: anywhere; }
+.menu-item { display: flex; width: 100%; gap: 12px; align-items: center; padding: 10px 12px; border: 0; background: transparent; border-radius: 10px; text-align: left; }
+.menu-item:hover { background: var(--accent-soft); }
+.menu-toggle, .scrim { display: none; }
+
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.page-head p { color: var(--ink-2); max-width: 68ch; margin-top: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.grid { display: grid; gap: 16px; }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
+
+@media (max-width: 1080px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .main { grid-column: 1; padding: 12px 16px 40px; }
+  .topbar { top: 10px; padding-left: 8px; }
+  .menu-toggle { display: inline-grid; }
+  .sidebar { transform: translateX(calc(-100% - 20px)); visibility: hidden; transition: transform .22s ease, visibility .22s; width: min(290px, calc(100vw - 60px)); }
+  .nav-open .sidebar { transform: none; visibility: visible; }
+  .nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 35; border: 0; background: var(--scrim); }
+}
+@media (max-width: 640px) {
+  .profile span:last-child { display: none; }
+  .profile { padding: 1px; }
+  .topbar { gap: 2px; }
+  .topbar .popover { position: fixed; top: 76px; left: 16px; right: 16px; width: auto; }
+  .page-head .actions { width: 100%; }
+}

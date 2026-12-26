@@ -1,0 +1,80 @@
+@font-face { font-family: "Plus Jakarta Sans"; src: url("../fonts/jakarta.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+
+/* Setiap warna ditulis satu kali: light-dark(mode terang, mode gelap). Peran hanya mengganti aksen, gradasi, dan sidebar. */
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#1b2523, #e9eeec); --ink-2: light-dark(#52605c, #a5b1ad);
+  --paper: light-dark(#f3f5f4, #121615); --surface: light-dark(#ffffff, #1b211f); --sunken: light-dark(#f6f8f7, #161b1a); --raised: light-dark(#ffffff, #232a28);
+  --line: light-dark(#dce2df, #2d3532); --line-strong: light-dark(#b9c4bf, #46514d); --hover: light-dark(rgb(16 35 30 / 6%), rgb(255 255 255 / 7%));
+  --amber: light-dark(#83550a, #f0bd6a); --amber-mark: light-dark(#d9982f, #e0a43f); --amber-soft: light-dark(#fbeed3, #3a2e17);
+  --red: light-dark(#a63a34, #f39a91); --red-solid: #b0423b; --red-mark: light-dark(#c4514a, #dd6a61); --red-soft: light-dark(#f8e3e0, #3e2322);
+  --green: light-dark(#0b6b4f, #74d3ab); --green-mark: light-dark(#2f9c74, #45b98c); --green-soft: light-dark(#dcefe6, #17362c);
+  --blue: light-dark(#33526f, #a9cbe8); --blue-soft: light-dark(#e2eaf1, #1f2f3d); --grey: light-dark(#43514d, #bac5c1); --grey-soft: light-dark(#e8edea, #2a312f);
+  --glass: light-dark(rgb(255 255 255 / 72%), rgb(27 33 31 / 78%)); --glass-line: light-dark(rgb(255 255 255 / 80%), rgb(255 255 255 / 9%));
+  --scrim: rgb(9 16 14 / 50%); --focus: light-dark(#c47a10, #f0bd6a);
+  --radius-s: 8px; --radius: 14px; --radius-l: 22px;
+  --shadow: 0 1px 2px light-dark(rgb(16 35 30 / 5%), rgb(0 0 0 / 25%)), 0 6px 20px light-dark(rgb(16 35 30 / 5%), rgb(0 0 0 / 18%));
+  --shadow-float: 0 18px 50px light-dark(rgb(16 35 30 / 18%), rgb(0 0 0 / 50%));
+  --sidebar: 248px; --gap: clamp(16px, 2vw, 28px);
+  --quick: .16s; --slow: .7s;
+
+  /* Administrator: emerald, forest, dan charcoal. */
+  --accent: light-dark(#0b6b4f, #5fcba1); --accent-strong: light-dark(#085640, #8fe0c1); --accent-soft: light-dark(#dcefe6, #17362c); --accent-mark: light-dark(#0b6b4f, #45b98c);
+  --on-accent: light-dark(#ffffff, #06231a); --button: linear-gradient(135deg, #0b6b4f, #12805f); --button-hover: linear-gradient(135deg, #085640, #0f6f52);
+  --hero: radial-gradient(90% 130% at 78% 0%, #1d6b52, transparent 62%), linear-gradient(115deg, #161e1c, #123229 60%, #0d4636);
+  --progress: linear-gradient(90deg, #0b6b4f, #4db98f);
+  --glow-a: light-dark(rgb(120 196 166 / 34%), rgb(20 90 68 / 30%)); --glow-b: light-dark(rgb(170 190 184 / 34%), rgb(60 80 76 / 24%));
+  --side: linear-gradient(180deg, rgb(24 31 29 / 94%), rgb(17 38 32 / 94%)); --side-ink: #dbe5e1; --side-muted: #9cb0a8; --side-line: rgb(255 255 255 / 12%); --side-hover: rgb(255 255 255 / 9%);
+  --side-current: #dff2e9; --side-current-ink: #085640;
+  font-family: "Plus Jakarta Sans", system-ui, "Segoe UI", sans-serif; color: var(--ink); font-size: 15px; line-height: 1.55;
+}
+:root[data-theme=terang] { color-scheme: light; }
+:root[data-theme=gelap] { color-scheme: dark; }
+
+/* Dosen: biru laut dan teal, tenang. */
+:root[data-role=dosen] {
+  --paper: light-dark(#f2f5f7, #11161a); --surface: light-dark(#ffffff, #1a2126); --sunken: light-dark(#f5f8fa, #151b1f); --raised: light-dark(#ffffff, #222b31); --line: light-dark(#dae2e7, #2b363d);
+  --accent: light-dark(#0f5c86, #74c0e4); --accent-strong: light-dark(#0b4669, #a5d8f0); --accent-soft: light-dark(#dcecf5, #14303f); --accent-mark: light-dark(#1673a3, #4ba3cf);
+  --on-accent: light-dark(#ffffff, #06212f); --button: linear-gradient(135deg, #0f4f7d, #14789a); --button-hover: linear-gradient(135deg, #0b4067, #106482);
+  --hero: linear-gradient(110deg, #0c2b4b, #0f527f 52%, #157f8c); --progress: linear-gradient(90deg, #12618f, #2ba6a6);
+  --glow-a: light-dark(rgb(142 198 224 / 32%), rgb(18 70 104 / 34%)); --glow-b: light-dark(rgb(152 214 212 / 28%), rgb(20 84 88 / 24%));
+  --side: linear-gradient(180deg, rgb(11 38 66 / 96%), rgb(13 60 88 / 96%)); --side-ink: #dbe8f2; --side-muted: #97b4ca; --side-current: #dff0f8; --side-current-ink: #0b4669;
+}
+/* Mahasiswa: hijau segar, mint, dan lime di atas putih hangat. */
+:root[data-role=mahasiswa] {
+  --paper: light-dark(#fbfaf4, #131714); --surface: light-dark(#ffffff, #1c221e); --sunken: light-dark(#f7f8f1, #171c19); --raised: light-dark(#ffffff, #252d28); --line: light-dark(#e3e6da, #2f3832);
+  --accent: light-dark(#13764a, #77dba5); --accent-strong: light-dark(#0e5c39, #a6ecc6); --accent-soft: light-dark(#def4e5, #18382a); --accent-mark: light-dark(#23a066, #4fc487);
+  --on-accent: light-dark(#ffffff, #07261a); --button: linear-gradient(135deg, #12754b, #1d8f58); --button-hover: linear-gradient(135deg, #0e5f3c, #177a4b);
+  --hero: radial-gradient(70% 120% at 100% 0%, #c8dc62, transparent 60%), linear-gradient(110deg, #0c6a4a, #168a5c 48%, #58b56c); --progress: linear-gradient(90deg, #1d9a63, #a9cf4a);
+  --glow-a: light-dark(rgb(178 232 200 / 45%), rgb(26 96 62 / 30%)); --glow-b: light-dark(rgb(222 236 150 / 38%), rgb(88 100 30 / 20%));
+  --side: light-dark(rgb(255 255 255 / 90%), rgb(28 34 30 / 94%)); --side-ink: var(--ink); --side-muted: var(--ink-2); --side-line: var(--line); --side-hover: var(--hover);
+  --side-current: linear-gradient(135deg, #12754b, #2a9c5d); --side-current-ink: #ffffff;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--paper); }
+body { margin: 0; background: var(--paper); min-height: 100vh; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem); font-weight: 700; letter-spacing: -.022em; line-height: 1.2; text-wrap: balance; }
+h2 { font-size: 1.08rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.35; }
+h3 { font-size: .95rem; font-weight: 700; }
+a { color: var(--accent); text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+ul { list-style: none; margin: 0; padding: 0; }
+svg.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.muted { color: var(--ink-2); }
+.small { font-size: .87rem; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 16px; top: -60px; z-index: 100; background: var(--surface); padding: 10px 16px; border-radius: var(--radius-s); }
+.skip:focus { top: 12px; }
+
+/* Tiga tingkat animasi. Reduce Motion di sistem operasi selalu diperlakukan sebagai nonaktif. */
+#page { animation: appear .22s ease-out; }
+@keyframes appear { from { opacity: 0; } }
+:root[data-motion=minimal] { --slow: .35s; }
+:root[data-motion=nonaktif] *, :root[data-motion=nonaktif] *::before, :root[data-motion=nonaktif] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
