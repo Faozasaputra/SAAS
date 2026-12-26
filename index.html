@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk - SAAS</title>
+  <link rel="icon" href="application/static/images/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="application/static/css/base.css">
+  <link rel="stylesheet" href="application/static/css/components.css">
+  <link rel="stylesheet" href="application/static/css/layout.css">
+  <link rel="stylesheet" href="application/static/css/pages.css">
+  <script src="application/static/js/theme.js"></script>
+</head>
+<body>
+  <div class="login">
+    <section class="campus" id="campus" data-depth="application/static/images/campus-depth.webp">
+      <img class="day" src="application/static/images/campus-day.webp" width="1440" height="1440" alt="Gedung universitas beratap joglo dengan pendopo, plaza, dan patung buku terbuka">
+      <img class="night" src="application/static/images/campus-night.webp" width="1440" height="1440" alt="" loading="lazy">
+      <div class="caption">
+        <h1>Nilai, presensi, dan peringatan dalam satu tempat</h1>
+        <p>Sistem memeriksa kehadiran setiap hari dan memberi tahu Anda sebelum terlambat.</p>
+      </div>
+    </section>
+    <main class="login-panel">
+      <form id="login-form" novalidate onsubmit="event.preventDefault()">
+        <div class="login-brand">
+          <img src="application/static/images/icon.svg" width="32" height="32" alt="Logo SAAS">
+          <div>
+            <strong>SAAS</strong>
+            <span>Sistem Akademik</span>
+          </div>
+        </div>
+        <h2>Masuk ke akun Anda</h2>
+        <p class="notice bad" role="alert" id="login-message" hidden></p>
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="Masukkan username">
+          <span class="error" id="username-error" hidden></span>
+        </div>
+        <div class="field">
+          <label for="password">Kata sandi</label>
+          <div class="password">
+            <input type="password" id="password" name="password" placeholder="Masukkan kata sandi">
+          </div>
+          <span class="error" id="password-error" hidden></span>
+        </div>
+        <button class="btn primary" type="submit">Masuk</button>
+        <p class="small muted">Lupa kata sandi? Minta administrator membuat kata sandi sementara.</p>
+      </form>
+    </main>
+  </div>
+  <button class="icon-button theme-corner" type="button" id="theme" aria-label="Ganti tema">Tema</button>
+  <script type="module" src="application/static/js/login.js"></script>
+</body>
+</html>
