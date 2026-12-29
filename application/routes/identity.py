@@ -1,12 +1,13 @@
 from flask import Blueprint, Response, request, session
 from flask_login import current_user, login_user, logout_user
+from flask_wtf.csrf import generate_csrf
 
 from ..extensions import db
 from ..models import Semester, User
 from ..models.people import MOTIONS, THEMES
 from ..permissions import ROLES, permissions_of
 from ..repositories.scope import get, photo_owners, search
-from ..services import accounts, audit, storage
+from ..services import accounts, audit, settings, storage
 from ..utils.clock import semester_number
 from ..utils.errors import NotFound
 from ..utils.api import PAGE_QUERY, endpoint, paginate
@@ -36,7 +37,7 @@ PREFERENCES = {"theme": Choice(THEMES), "motion": Choice(MOTIONS), "sound": Bool
 
 def me():
     return {**serializers.user(current_user), "permissions": permissions_of(current_user.role), "preferences": accounts.preferences(current_user),
-            "identity": identity(current_user)}
+            "identity": identity(current_user), "institution": settings.get("app.institution"), "app_name": settings.get("app.name")}
 
 
 def identity(user):
@@ -50,6 +51,12 @@ def identity(user):
         person = user.lecturer
         return {"name": person.name, "nidn": person.nidn, "program": person.program, "email": person.email}
     return None
+
+
+@bp.get("/auth/csrf")
+@endpoint("Token keamanan sesi saat ini", public=True)
+def csrf_token():
+    return {"csrf_token": generate_csrf()}
 
 
 @bp.post("/auth/login")

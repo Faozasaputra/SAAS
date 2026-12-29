@@ -135,6 +135,11 @@ def test_csrf_menolak_permintaan_tanpa_token(app, world):
     client = create_app(config).test_client()
     response = client.post("/api/auth/login", json={"username": "admin", "password": PASSWORD})
     assert response.status_code == 400 and response.get_json()["error"]["code"] == "csrf_failed"
+    first_token = client.get("/api/auth/csrf").get_json()["data"]["csrf_token"]
+    assert client.post("/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers={"X-CSRFToken": first_token}).status_code == 200
+    assert client.post("/api/auth/logout", json={}, headers={"X-CSRFToken": first_token}).status_code == 400
+    second_token = client.get("/api/auth/csrf").get_json()["data"]["csrf_token"]
+    assert client.post("/api/auth/logout", json={}, headers={"X-CSRFToken": second_token}).status_code == 200
 
 
 def test_sql_injection_pada_pencarian(api):

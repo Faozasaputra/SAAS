@@ -268,6 +268,46 @@ def test_backup_rusak_ditolak(app, world, tmp_path):
         backup.restore(broken)
 
 
+def _matches_spawned_pid(recorded_pid, popen_pid):
+    """Pada Windows venv, Scripts/python.exe (venvlauncher) melahirkan child python.exe."""
+    if recorded_pid == popen_pid:
+        return True
+    if os.name != "nt" or not recorded_pid:
+        return False
+    import ctypes
+    from ctypes import wintypes
+
+    class PROCESSENTRY32(ctypes.Structure):
+        _fields_ = [
+            ("dwSize", wintypes.DWORD),
+            ("cntUsage", wintypes.DWORD),
+            ("th32ProcessID", wintypes.DWORD),
+            ("th32DefaultHeapID", ctypes.c_size_t),
+            ("th32ModuleID", wintypes.DWORD),
+            ("cntThreads", wintypes.DWORD),
+            ("th32ParentProcessID", wintypes.DWORD),
+            ("pcPriClassBase", wintypes.LONG),
+            ("dwFlags", wintypes.DWORD),
+            ("szExeFile", ctypes.c_char * 260),
+        ]
+
+    kernel32 = ctypes.windll.kernel32
+    snap = kernel32.CreateToolhelp32Snapshot(0x00000002, 0)
+    if snap == wintypes.HANDLE(-1).value:
+        return False
+    try:
+        entry = PROCESSENTRY32()
+        entry.dwSize = ctypes.sizeof(PROCESSENTRY32)
+        ok = kernel32.Process32First(snap, ctypes.byref(entry))
+        while ok:
+            if entry.th32ProcessID == recorded_pid:
+                return entry.th32ParentProcessID == popen_pid
+            ok = kernel32.Process32Next(snap, ctypes.byref(entry))
+        return False
+    finally:
+        kernel32.CloseHandle(snap)
+
+
 def test_proses_worker_berjalan_terpisah(app):
     """Menjalankan dua proses worker sungguhan. Proses kedua harus langsung selesai."""
     environment = {**os.environ, "DB_NAME": app.config["SQLALCHEMY_DATABASE_URI"].database, "SECRET_KEY": "uji", "SMTP_HOST": ""}
@@ -286,7 +326,8 @@ def test_proses_worker_berjalan_terpisah(app):
             if status == "success":
                 break
         assert status == "success"
-        assert db.session.scalar(db.select(WorkerHeartbeat.pid)) == first.pid
+        recorded_pid = db.session.scalar(db.select(WorkerHeartbeat.pid))
+        assert _matches_spawned_pid(recorded_pid, first.pid)
         second = subprocess.run(command, cwd=BASE_DIR, env=environment, capture_output=True, text=True, timeout=30)
         assert second.returncode == 0 and "sudah aktif" in second.stdout
     finally:
