@@ -1,49 +1,128 @@
-import { useId, useState, type ReactNode } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/utils/cn';
 
 export interface TooltipProps {
   content: ReactNode;
   side?: 'top' | 'right' | 'bottom';
   disabled?: boolean;
+  className?: string;
   children: ReactNode;
 }
 
-export function Tooltip({ content, side = 'top', disabled = false, children }: TooltipProps) {
+export function Tooltip({
+  content,
+  side = 'top',
+  disabled = false,
+  className,
+  children,
+}: TooltipProps) {
   const [visible, setVisible] = useState(false);
+  const [style, setStyle] = useState<CSSProperties | null>(null);
+  const triggerRef = useRef<HTMLSpanElement | null>(null);
   const tooltipId = useId();
+
+  const updatePosition = useCallback(() => {
+    const el = triggerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (side === 'right') {
+      setStyle({
+        position: 'fixed',
+        left: `${Math.round(rect.right + 10)}px`,
+        top: `${Math.round(rect.top + rect.height / 2)}px`,
+        transform: 'translateY(-50%)',
+      });
+    } else if (side === 'bottom') {
+      setStyle({
+        position: 'fixed',
+        left: `${Math.round(rect.left + rect.width / 2)}px`,
+        top: `${Math.round(rect.bottom + 8)}px`,
+        transform: 'translateX(-50%)',
+      });
+    } else {
+      setStyle({
+        position: 'fixed',
+        left: `${Math.round(rect.left + rect.width / 2)}px`,
+        top: `${Math.round(rect.top - 8)}px`,
+        transform: 'translate(-50%, -100%)',
+      });
+    }
+  }, [side]);
+
+  useLayoutEffect(() => {
+    if (!visible) return;
+    updatePosition();
+  }, [visible, updatePosition]);
+
+  useEffect(() => {
+    if (!visible) return undefined;
+    const onScrollOrResize = () => updatePosition();
+    window.addEventListener('scroll', onScrollOrResize, true);
+    window.addEventListener('resize', onScrollOrResize);
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize, true);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, [visible, updatePosition]);
 
   if (disabled || !content) {
     return <>{children}</>;
   }
 
-  const sideClass =
-    side === 'right'
-      ? 'left-[calc(100%+0.5rem)] top-1/2 -translate-y-1/2'
-      : side === 'bottom'
-        ? 'top-[calc(100%+0.4rem)] left-1/2 -translate-x-1/2'
-        : 'bottom-[calc(100%+0.4rem)] left-1/2 -translate-x-1/2';
+  const enhancedChild = isValidElement(children)
+    ? cloneElement(children as ReactElement<{ 'aria-describedby'?: string }>, {
+        'aria-describedby': visible ? tooltipId : undefined,
+      })
+    : children;
+
+  const tooltipNode =
+    visible && style ? (
+      <span
+        id={tooltipId}
+        role="tooltip"
+        style={style}
+        className="pointer-events-none z-[95] whitespace-nowrap rounded-lg border border-line-strong bg-elevated px-3 py-1.5 text-xs font-semibold text-ink shadow-float"
+      >
+        {content}
+      </span>
+    ) : null;
 
   return (
     <span
-      className="relative inline-flex"
-      onMouseEnter={() => setVisible(true)}
+      ref={triggerRef}
+      className={cn('relative inline-flex', className)}
+      onMouseEnter={() => {
+        updatePosition();
+        setVisible(true);
+      }}
       onMouseLeave={() => setVisible(false)}
-      onFocus={() => setVisible(true)}
+      onFocus={() => {
+        updatePosition();
+        setVisible(true);
+      }}
       onBlur={() => setVisible(false)}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && visible) {
+          setVisible(false);
+        }
+      }}
     >
-      {children}
-      {visible && (
-        <span
-          id={tooltipId}
-          role="tooltip"
-          className={cn(
-            'pointer-events-none absolute z-[65] whitespace-nowrap rounded-md bg-slate-900 px-2.5 py-1 text-xs font-medium text-white shadow-md dark:bg-slate-700',
-            sideClass,
-          )}
-        >
-          {content}
-        </span>
-      )}
+      {enhancedChild}
+      {tooltipNode &&
+        (typeof document !== 'undefined' ? createPortal(tooltipNode, document.body) : tooltipNode)}
     </span>
   );
 }

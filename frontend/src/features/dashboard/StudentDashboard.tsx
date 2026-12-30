@@ -5,8 +5,10 @@ import {
   CheckCircle2,
   ClipboardList,
 } from 'lucide-react';
+import { Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import { ProgressRing } from '@/components/charts/ProgressRing';
+import { useWebGLSupport } from '@/components/three/hooks/useWebGLSupport';
 import { Badge, PassStatusBadge } from '@/components/ui/Badge';
 import { Card, CardHeader, StatCard } from '@/components/ui/Card';
 import { PresenceMeter } from '@/components/ui/Meters';
@@ -16,6 +18,10 @@ import { describeDueCountdown, firstNameGreeting } from '@/utils/due';
 import { formatNumber, formatPercent, formatWeekdayDate } from '@/utils/format';
 import { OpenAlertsCard, ScheduleAgendaCard, SectionLink } from './DashboardShared';
 
+const LazyStudentProgressScene3D = lazy(
+  () => import('@/components/three/scenes/StudentProgressScene3D'),
+);
+
 export interface StudentDashboardProps {
   data: StudentDashboardData;
   userFullName?: string | null;
@@ -23,6 +29,7 @@ export interface StudentDashboardProps {
 
 export function StudentDashboard({ data, userFullName }: StudentDashboardProps) {
   const { counts, grades, attendance, threshold, courses, assignments, schedule, alerts } = data;
+  const webglSupported = useWebGLSupport();
   const [nextMeeting] = schedule;
   const lowAttendance = attendance.average !== null && attendance.average < threshold;
   const academicWarnings = alerts.counts.critical + alerts.counts.warning;
@@ -41,29 +48,33 @@ export function StudentDashboard({ data, userFullName }: StudentDashboardProps) 
 
   return (
     <div className="space-y-6">
-      {/* Hero Mahasiswa */}
-      <section className="overflow-hidden rounded-2xl border border-emerald-900 bg-gradient-to-br from-emerald-900 via-emerald-800 to-slate-900 p-6 text-white shadow-card sm:p-7">
-        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+      {/* Hero Mahasiswa — Aksen Botanical Jade */}
+      <section className="hero-surface hero-ornament relative overflow-hidden rounded-2xl border p-5 text-ink shadow-card sm:p-7">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand/80 to-transparent"
+        />
+        <div className="relative z-10 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
           <div className="min-w-0 space-y-4 lg:col-span-7">
             <div className="space-y-2">
-              <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-100">
+              <span className="inline-flex items-center rounded-full border border-brand/30 bg-brand-soft px-3 py-1 text-xs font-bold text-brand-ink">
                 {data.semester ?? 'Belum ada semester aktif'}
               </span>
-              <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+              <h1 className="font-editorial text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-[2.1rem]">
                 {firstNameGreeting(userFullName)}
               </h1>
-              <p className="text-sm leading-relaxed text-emerald-100/90">{attendanceNotice}</p>
+              <p className="text-sm leading-relaxed text-ink-muted">{attendanceNotice}</p>
             </div>
 
             {nextMeeting && (
-              <div className="rounded-xl border border-white/15 bg-slate-950/30 p-4 backdrop-blur-sm">
-                <p className="text-xs font-medium text-emerald-200">
+              <div className="hero-glass-panel rounded-2xl border p-4 backdrop-blur-md">
+                <p className="text-xs font-bold text-brand-ink dark:text-brand">
                   Pertemuan berikutnya, {formatWeekdayDate(nextMeeting.date)}
                 </p>
-                <strong className="mt-1 block font-display text-base font-bold text-white">
+                <strong className="mt-1 block font-display text-base font-bold text-ink">
                   {nextMeeting.class_label}, pertemuan {nextMeeting.number}
                 </strong>
-                <p className="mt-0.5 text-xs text-emerald-100/80">
+                <p className="mt-0.5 text-xs text-ink-muted">
                   {[nextMeeting.schedule, nextMeeting.room].filter(Boolean).join(', ') ||
                     'Jadwal ruang belum dicantumkan'}
                 </p>
@@ -71,40 +82,68 @@ export function StudentDashboard({ data, userFullName }: StudentDashboardProps) 
             )}
           </div>
 
-          <div className="flex flex-wrap items-stretch gap-3.5 lg:col-span-5">
-            <ProgressRing
-              percent={attendance.average}
-              centerLabel={formatPercent(attendance.average)}
-              caption="Rata-rata kehadiran"
-              detail={`batas ${formatPercent(threshold)}`}
-              href="/presensi"
-              zone={lowAttendance ? 'kurang' : null}
-            />
-            <ProgressRing
-              percent={submittedShare}
-              centerLabel={
-                counts.assignments ? `${counts.submitted}/${counts.assignments}` : '-'
-              }
-              caption="Tugas dikumpulkan"
-              detail={`${counts.open} belum dikerjakan`}
-              href="/tugas"
-            />
+          <div className="min-w-0 lg:col-span-5">
+            {(() => {
+              const submittedLabel = counts.assignments
+                ? `${counts.submitted}/${counts.assignments}`
+                : '-';
+              const rings2D = (
+                <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-4">
+                  <ProgressRing
+                    percent={attendance.average}
+                    centerLabel={formatPercent(attendance.average)}
+                    caption="Rata-rata kehadiran"
+                    detail={`batas ${formatPercent(threshold)}`}
+                    href="/presensi"
+                    zone={lowAttendance ? 'kurang' : null}
+                  />
+                  <ProgressRing
+                    percent={submittedShare}
+                    centerLabel={submittedLabel}
+                    caption="Tugas dikumpulkan"
+                    detail={`${counts.open} belum dikerjakan`}
+                    href="/tugas"
+                  />
+                </div>
+              );
+
+              return webglSupported ? (
+                <Suspense fallback={rings2D}>
+                  <LazyStudentProgressScene3D
+                    attendanceAverage={attendance.average}
+                    threshold={threshold}
+                    lowAttendance={lowAttendance}
+                    submittedShare={submittedShare}
+                    submittedLabel={submittedLabel}
+                    openAssignments={counts.open}
+                    fallback2D={rings2D}
+                  />
+                </Suspense>
+              ) : (
+                rings2D
+              );
+            })()}
           </div>
         </div>
       </section>
 
-      {/* Ringkasan Statistik Mahasiswa */}
-      <section aria-label="Ringkasan studi" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Ringkasan Statistik Mahasiswa — 5 Warna Berbeda & Harmonis */}
+      <section
+        aria-label="Ringkasan studi"
+        className="grid grid-cols-2 gap-3.5 sm:gap-4 md:grid-cols-3 xl:grid-cols-5"
+      >
         <StatCard
           label="Rata-rata nilai"
           value={formatNumber(roundedGradeAvg)}
           href="/nilai"
+          tone="gold"
           icon={<Award className="h-4 w-4" />}
         />
         <StatCard
           label="Mata kuliah"
           value={formatNumber(counts.courses)}
           href="/kelas"
+          tone="sapphire"
           icon={<BookOpen className="h-4 w-4" />}
         />
         <StatCard
@@ -112,12 +151,14 @@ export function StudentDashboard({ data, userFullName }: StudentDashboardProps) 
           value={formatNumber(counts.open)}
           href="/tugas"
           attention={counts.open > 0}
+          tone={counts.open > 0 ? 'amber' : 'slate'}
           icon={<ClipboardList className="h-4 w-4" />}
         />
         <StatCard
           label="Tugas sudah dikumpulkan"
           value={formatNumber(counts.submitted)}
           href="/tugas?selesai=1"
+          tone="emerald"
           icon={<CheckCircle2 className="h-4 w-4" />}
         />
         <StatCard
@@ -125,23 +166,32 @@ export function StudentDashboard({ data, userFullName }: StudentDashboardProps) 
           value={formatNumber(academicWarnings)}
           href="/alert"
           attention={academicWarnings > 0}
+          tone="rose"
           icon={<AlertTriangle className="h-4 w-4" />}
+          className="col-span-2 md:col-span-1"
         />
       </section>
 
       {/* Mata Kuliah Saya */}
-      <Card padded>
+      <Card padded accent="emerald">
         <CardHeader
           title="Mata kuliah saya"
           description={`Garis tegak menandai batas kehadiran ${formatPercent(threshold)}`}
         />
         {courses.length > 0 ? (
-          <ul className="divide-y divide-line">
-            {courses.map((row) => (
-              <li
-                key={row.id}
-                className="grid grid-cols-1 items-center gap-4 py-4 first:pt-0 last:pb-0 md:grid-cols-12"
-              >
+          <ul className="space-y-3">
+            {courses.map((row) => {
+              const railClass =
+                row.zone === 'kurang'
+                  ? 'border-l-rose-500 bg-rose-50/40 dark:bg-rose-500/[0.06]'
+                  : row.zone === 'mendekati'
+                    ? 'border-l-amber-500 bg-amber-50/40 dark:bg-amber-500/[0.06]'
+                    : 'border-l-emerald-500 bg-emerald-50/35 dark:bg-emerald-500/[0.05]';
+              return (
+                <li
+                  key={row.id}
+                  className={`grid grid-cols-1 items-center gap-4 rounded-xl border border-line border-l-[3px] px-4 py-3.5 transition-colors hover:border-brand/35 md:grid-cols-12 ${railClass}`}
+                >
                 <div className="min-w-0 md:col-span-5">
                   <Link
                     to={`/kelas/${row.id}#nilai`}
@@ -172,7 +222,7 @@ export function StudentDashboard({ data, userFullName }: StudentDashboardProps) 
                       className="w-full justify-between"
                     />
                   ) : (
-                    <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                    <div className="relative h-2 w-full overflow-hidden rounded-full bg-sunken">
                       <span
                         aria-hidden="true"
                         style={{ left: `${Math.max(0, Math.min(100, threshold))}%` }}
@@ -207,7 +257,7 @@ export function StudentDashboard({ data, userFullName }: StudentDashboardProps) 
                       </div>
                       <div
                         title="Bobot yang sudah dinilai"
-                        className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+                        className="h-2 w-full overflow-hidden rounded-full bg-sunken"
                       >
                         <div
                           style={{ width: `${Math.max(0, Math.min(100, row.assessed))}%` }}
@@ -218,7 +268,8 @@ export function StudentDashboard({ data, userFullName }: StudentDashboardProps) 
                   )}
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
         ) : (
           <EmptyState
@@ -232,7 +283,7 @@ export function StudentDashboard({ data, userFullName }: StudentDashboardProps) 
       {/* Tugas Terdekat, Peringatan Akademik, dan Jadwal Perkuliahan */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-6 lg:col-span-7">
-          <Card padded>
+          <Card padded accent="amber">
             <CardHeader
               title="Tugas terdekat"
               action={<SectionLink to="/tugas" label="Semua tugas" />}

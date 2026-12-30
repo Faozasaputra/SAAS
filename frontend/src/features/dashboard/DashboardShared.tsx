@@ -25,7 +25,7 @@ export function OpenAlertsCard({
   const { counts, latest } = alerts;
 
   return (
-    <Card padded className="flex flex-col">
+    <Card padded accent={counts.critical > 0 ? 'rose' : 'amber'} className="flex flex-col">
       <CardHeader
         title={title}
         action={<SectionLink to="/alert" label="Buka semua alert" />}
@@ -75,7 +75,7 @@ export function AttendanceTrendCard({
   threshold: number;
 }) {
   return (
-    <Card padded>
+    <Card padded accent="teal">
       <CardHeader title="Kehadiran per pertemuan" />
       {trend.length > 0 ? (
         <AttendanceTrendChart data={trend} threshold={threshold} />
@@ -102,7 +102,7 @@ export function ScheduleAgendaCard({
   emptyDescription?: string;
 }) {
   return (
-    <Card padded>
+    <Card padded accent="sapphire">
       <CardHeader title={title} />
       {rows.length > 0 ? (
         <ul className="divide-y divide-line">

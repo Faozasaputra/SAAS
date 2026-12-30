@@ -10,115 +10,252 @@
 }
 
 @layer base {
+  /* =========================================================================
+   * LIGHT MODE — Strict 60 / 30 / 10 Academic Editorial Palette
+   * 60% Dominant: Warm Alabaster Paper (#F7F6F2) — tenang, tidak menyilaukan
+   * 30% Secondary: Crisp White & Warm Stone Surfaces (#FFFFFF / #EFECE6)
+   * 10% Accent: Deep Academic Emerald / Oxford Sapphire / Botanical Jade
+   * ========================================================================= */
   :root {
-    /* Neutral & Slate Canvas (Light Mode) */
-    --bg-canvas: 248 250 252;
+    --bg-canvas: 247 246 242;
     --bg-surface: 255 255 255;
     --bg-elevated: 255 255 255;
-    --bg-sunken: 241 245 249;
+    --bg-sunken: 241 239 233;
 
-    /* Typography Slate Hierarchy (WCAG 2.2 AA verified) */
-    --text-primary: 15 23 42;
-    --text-secondary: 71 85 105;
-    --text-tertiary: 100 116 139;
+    --glass-card-bg: 255 255 255 / 0.92;
+    --glass-elevated-bg: 255 255 255 / 0.96;
+    --glass-edge-outer: 226 223 215 / 1;
 
-    /* Borders */
-    --border-subtle: 226 232 240;
-    --border-strong: 203 213 225;
+    /* Teks Charcoal Kontras Tinggi (WCAG AAA / AA) */
+    --text-primary: 24 24 27;
+    --text-secondary: 82 82 91;
+    --text-tertiary: 113 113 122;
 
-    /* Primary (Slate / Navy) */
-    --primary: 15 23 42;
-    --primary-hover: 30 41 59;
+    /* Garis Pembatas Halus Warm Stone */
+    --border-subtle: 229 227 220;
+    --border-strong: 206 202 192;
+
+    /* Primary Neutral */
+    --primary: 24 24 27;
+    --primary-hover: 39 39 42;
     --primary-ink: 255 255 255;
 
-    /* Secondary / Brand (Emerald - high contrast >= 5.4:1 with white text) */
-    --brand: 4 120 87;
-    --brand-hover: 6 95 70;
-    --brand-soft: 236 253 245;
-    --brand-ink: 6 95 70;
+    /* 10% Accent — Admin: Deep Academic Emerald (#0F6E52, kontras 6.1:1 dengan putih) */
+    --brand: 15 110 82;
+    --brand-hover: 11 86 64;
+    --brand-on: 255 255 255;
+    --brand-soft: 235 246 242;
+    --brand-ink: 11 86 64;
 
-    /* Semantic Status Tokens */
-    --status-success: 5 150 105;
-    --status-success-soft: 220 252 231;
-    --status-success-ink: 6 95 70;
+    /* Light Mode Sidebar — Admin: Deep Academic Forest Elegan (Kontras > 12:1) */
+    --sidebar-bg: 14 59 48;
+    --sidebar-grad: linear-gradient(180deg, #114539 0%, #0d362c 55%, #092922 100%);
+    --sidebar-elevated: 22 78 64;
+    --sidebar-border: 24 82 68;
+    --sidebar-ink: 241 248 245;
+    --sidebar-muted: 158 198 184;
+    --sidebar-active-bg: 24 92 75;
+    --sidebar-active-ink: 110 231 183;
 
-    --status-warning: 217 119 6;
-    --status-warning-soft: 254 243 199;
-    --status-warning-ink: 146 64 14;
+    /* Hero Editorial Surface (Light Mode) — Admin Emerald & Warm Cream */
+    --hero-bg: linear-gradient(135deg, #ffffff 0%, #f2faf6 58%, #e6f4ee 100%);
+    --hero-border: 194 222 211;
+    --hero-panel: 255 255 255 / 0.88;
+    --hero-panel-border: 205 224 216 / 1;
 
-    --status-danger: 220 38 38;
-    --status-danger-soft: 254 226 226;
+    /* Semantic Status Tokens (terukur, tidak menyolok) */
+    --status-success: 15 118 110;
+    --status-success-soft: 232 248 242;
+    --status-success-ink: 11 86 64;
+
+    --status-warning: 180 83 9;
+    --status-warning-soft: 254 245 224;
+    --status-warning-ink: 138 62 12;
+
+    --status-danger: 185 28 28;
+    --status-danger-soft: 254 235 235;
     --status-danger-ink: 153 27 27;
 
-    --status-info: 37 99 235;
-    --status-info-soft: 219 234 254;
+    --status-info: 29 78 216;
+    --status-info-soft: 235 243 255;
     --status-info-ink: 30 64 175;
 
-    /* Focus & Elevation */
-    --focus-ring: 5 150 105;
-    --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
-    --shadow-card: 0 1px 3px rgb(15 23 42 / 0.06), 0 6px 18px rgb(15 23 42 / 0.04);
-    --shadow-float: 0 20px 50px rgb(15 23 42 / 0.16), 0 4px 12px rgb(15 23 42 / 0.06);
+    --focus-ring: 15 110 82;
+    --shadow-xs: 0 1px 2px rgb(24 24 27 / 0.04);
+    --shadow-card: 0 1px 2px rgb(24 24 27 / 0.04), 0 4px 14px -2px rgb(24 24 27 / 0.05);
+    --shadow-card-hover: 0 6px 18px -4px rgb(24 24 27 / 0.09), 0 2px 6px rgb(24 24 27 / 0.04);
+    --shadow-float: 0 20px 44px -10px rgb(24 24 27 / 0.16), 0 4px 12px rgb(24 24 27 / 0.06);
   }
 
-  .dark {
-    /* Deep Navy / Slate Canvas (Dark Mode) */
-    --bg-canvas: 11 17 32;
-    --bg-surface: 17 24 39;
-    --bg-elevated: 30 41 59;
-    --bg-sunken: 15 23 42;
+  /* 10% Accent Dosen (Light Mode) — Oxford Sapphire (#0C5E8A) + Sidebar Oxford Navy Elegan */
+  :root:not(.dark)[data-role='dosen'] {
+    --brand: 12 94 138;
+    --brand-hover: 9 74 110;
+    --brand-on: 255 255 255;
+    --brand-soft: 234 244 250;
+    --brand-ink: 9 74 110;
+    --focus-ring: 12 94 138;
+    --sidebar-bg: 16 50 84;
+    --sidebar-grad: linear-gradient(180deg, #153d66 0%, #103254 55%, #0c2640 100%);
+    --sidebar-elevated: 24 66 108;
+    --sidebar-border: 28 74 120;
+    --sidebar-ink: 241 247 253;
+    --sidebar-muted: 158 188 218;
+    --sidebar-active-bg: 26 78 126;
+    --sidebar-active-ink: 125 211 252;
+    --hero-bg: linear-gradient(135deg, #ffffff 0%, #f0f6fc 58%, #e4effa 100%);
+    --hero-border: 190 214 236;
+    --hero-panel: 255 255 255 / 0.9;
+    --hero-panel-border: 200 220 238 / 1;
+  }
 
-    /* Typography Hierarchy (WCAG 2.2 AA verified on dark surfaces) */
-    --text-primary: 241 245 249;
-    --text-secondary: 148 163 184;
-    --text-tertiary: 125 141 163;
+  /* 10% Accent Mahasiswa (Light Mode) — Botanical Sage (#157A48) + Sidebar Deep Botanical Pine */
+  :root:not(.dark)[data-role='mahasiswa'] {
+    --brand: 21 122 72;
+    --brand-hover: 16 97 56;
+    --brand-on: 255 255 255;
+    --brand-soft: 235 247 240;
+    --brand-ink: 16 97 56;
+    --focus-ring: 21 122 72;
+    --sidebar-bg: 17 61 43;
+    --sidebar-grad: linear-gradient(180deg, #164c36 0%, #113d2b 55%, #0c2e20 100%);
+    --sidebar-elevated: 25 80 58;
+    --sidebar-border: 30 88 64;
+    --sidebar-ink: 242 250 245;
+    --sidebar-muted: 158 202 180;
+    --sidebar-active-bg: 26 94 66;
+    --sidebar-active-ink: 134 239 172;
+    --hero-bg: linear-gradient(135deg, #ffffff 0%, #f1faf4 58%, #e4f5ea 100%);
+    --hero-border: 192 224 205;
+    --hero-panel: 255 255 255 / 0.9;
+    --hero-panel-border: 202 226 212 / 1;
+  }
 
-    /* Borders */
-    --border-subtle: 30 41 59;
-    --border-strong: 51 65 85;
+  /* =========================================================================
+   * DARK MODE — Strict 60 / 30 / 10 Deep Obsidian & Graphite
+   * 60% Dominant: Deep Obsidian (#0E1116) — ramah mata di malam hari
+   * 30% Secondary: Elevated Graphite Charcoal (#161B22 / #131720)
+   * 10% Accent: Luminous Emerald / Sky / Mint dengan teks gelap kontras >10:1
+   * ========================================================================= */
+  html.dark {
+    --bg-canvas: 11 14 19;
+    --bg-surface: 21 26 34;
+    --bg-elevated: 29 36 46;
+    --bg-sunken: 16 20 27;
 
-    /* Primary (Light Slate on Dark) */
-    --primary: 226 232 240;
-    --primary-hover: 248 250 252;
-    --primary-ink: 15 23 42;
+    --glass-card-bg: 22 27 34 / 0.88;
+    --glass-elevated-bg: 26 32 42 / 0.94;
+    --glass-edge-outer: 46 54 68 / 1;
 
-    /* Secondary / Brand (Emerald) */
-    --brand: 5 150 105;
-    --brand-hover: 16 185 129;
-    --brand-soft: 6 78 59;
+    --text-primary: 240 244 248;
+    --text-secondary: 156 168 184;
+    --text-tertiary: 125 139 157;
+
+    --border-subtle: 40 48 60;
+    --border-strong: 58 68 84;
+
+    --primary: 240 244 248;
+    --primary-hover: 255 255 255;
+    --primary-ink: 14 17 22;
+
+    /* 10% Accent Dark — Emerald (#34D399, teks #05261B = 10.6:1 WCAG AAA) */
+    --brand: 52 211 153;
+    --brand-hover: 110 231 183;
+    --brand-on: 5 38 27;
+    --brand-soft: 16 54 44;
     --brand-ink: 167 243 208;
 
-    /* Semantic Status Tokens */
-    --status-success: 16 185 129;
-    --status-success-soft: 6 78 59;
+    /* Dark Mode Sidebar — Admin: Midnight Slate-Teal Elegan */
+    --sidebar-bg: 18 28 31;
+    --sidebar-grad: linear-gradient(180deg, #162428 0%, #121d21 55%, #0f181c 100%);
+    --sidebar-elevated: 26 42 46;
+    --sidebar-border: 38 62 66;
+    --sidebar-ink: 236 244 246;
+    --sidebar-muted: 142 168 176;
+    --sidebar-active-bg: 20 62 54;
+    --sidebar-active-ink: 110 231 183;
+
+    --hero-bg: linear-gradient(135deg, #121c22 0%, #102624 55%, #141c28 100%);
+    --hero-border: 42 82 72;
+    --hero-panel: 13 19 27 / 0.82;
+    --hero-panel-border: 48 70 76 / 1;
+
+    --status-success: 52 211 153;
+    --status-success-soft: 16 54 44;
     --status-success-ink: 167 243 208;
 
-    --status-warning: 245 158 11;
-    --status-warning-soft: 85 45 12;
+    --status-warning: 251 191 36;
+    --status-warning-soft: 66 42 14;
     --status-warning-ink: 253 230 138;
 
-    --status-danger: 239 68 68;
-    --status-danger-soft: 88 24 28;
+    --status-danger: 248 113 113;
+    --status-danger-soft: 72 24 28;
     --status-danger-ink: 254 202 202;
 
-    --status-info: 59 130 246;
-    --status-info-soft: 23 48 92;
+    --status-info: 96 165 250;
+    --status-info-soft: 22 44 82;
     --status-info-ink: 191 219 254;
 
-    /* Focus & Elevation */
     --focus-ring: 52 211 153;
     --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.35);
-    --shadow-card: 0 1px 3px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.28);
-    --shadow-float: 0 22px 56px rgb(0 0 0 / 0.6), 0 4px 14px rgb(0 0 0 / 0.35);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -6px rgb(0 0 0 / 0.36);
+    --shadow-card-hover: 0 12px 28px -6px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.35);
+    --shadow-float: 0 24px 56px -12px rgb(0 0 0 / 0.72), 0 6px 16px rgb(0 0 0 / 0.4);
+  }
+
+  html.dark[data-role='dosen'] {
+    --brand: 56 189 248;
+    --brand-hover: 125 211 252;
+    --brand-on: 7 26 44;
+    --brand-soft: 16 48 74;
+    --brand-ink: 186 230 253;
+    --focus-ring: 56 189 248;
+    --sidebar-bg: 16 25 40;
+    --sidebar-grad: linear-gradient(180deg, #142238 0%, #101b2d 55%, #0d1624 100%);
+    --sidebar-elevated: 24 38 60;
+    --sidebar-border: 36 58 88;
+    --sidebar-ink: 236 243 251;
+    --sidebar-muted: 144 168 196;
+    --sidebar-active-bg: 18 54 86;
+    --sidebar-active-ink: 125 211 252;
+    --hero-bg: linear-gradient(135deg, #111926 0%, #12263d 55%, #171d2f 100%);
+    --hero-border: 44 76 110;
+    --hero-panel: 13 19 29 / 0.82;
+    --hero-panel-border: 48 74 102 / 1;
+  }
+
+  html.dark[data-role='mahasiswa'] {
+    --brand: 74 222 128;
+    --brand-hover: 134 239 172;
+    --brand-on: 5 30 16;
+    --brand-soft: 18 54 36;
+    --brand-ink: 187 247 208;
+    --focus-ring: 74 222 128;
+    --sidebar-bg: 15 28 24;
+    --sidebar-grad: linear-gradient(180deg, #132720 0%, #0f1f1a 55%, #0c1915 100%);
+    --sidebar-elevated: 23 43 36;
+    --sidebar-border: 34 64 52;
+    --sidebar-ink: 236 246 241;
+    --sidebar-muted: 142 174 158;
+    --sidebar-active-bg: 20 62 44;
+    --sidebar-active-ink: 134 239 172;
+    --hero-bg: linear-gradient(135deg, #111d1a 0%, #122a20 55%, #141e26 100%);
+    --hero-border: 44 86 64;
+    --hero-panel: 13 21 19 / 0.82;
+    --hero-panel-border: 46 78 64 / 1;
   }
 
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    font-size: 16px;
   }
 
   body {
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.58;
+    letter-spacing: -0.005em;
   }
 
   *:focus-visible {
@@ -127,8 +264,159 @@
   }
 }
 
+/* Variabel tunggal lebar sidebar aktif (--shell-sidebar-w) */
+.saas-shell {
+  --shell-sidebar-w: 0rem;
+}
+
+@media (min-width: 768px) {
+  .saas-shell {
+    --shell-sidebar-w: 4.5rem;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 560px) and (max-width: 1023.98px) {
+  .saas-shell {
+    --shell-sidebar-w: 4.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .saas-shell[data-sidebar='expanded'] {
+    --shell-sidebar-w: 16rem;
+  }
+  .saas-shell[data-sidebar='collapsed'] {
+    --shell-sidebar-w: 4.5rem;
+  }
+}
+
+.saas-shell-sidebar {
+  width: var(--shell-sidebar-w);
+}
+
+.saas-shell-content {
+  padding-left: var(--shell-sidebar-w);
+}
+
+.bg-ambient-canvas {
+  background-color: rgb(var(--bg-canvas));
+}
+
+/* Permukaan Frosted Glass yang bersih, presisi, dan tinggi keterbacaannya */
+.glass-card {
+  background-color: rgb(var(--glass-card-bg));
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border-color: rgb(var(--glass-edge-outer));
+  box-shadow: var(--shadow-card);
+}
+
+.glass-elevated {
+  background-color: rgb(var(--glass-elevated-bg));
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border-color: rgb(var(--glass-edge-outer));
+  box-shadow: var(--shadow-float);
+}
+
+.hero-surface {
+  background-image: var(--hero-bg);
+  border-color: rgb(var(--hero-border));
+  box-shadow: var(--shadow-card);
+}
+
+.sidebar-surface {
+  background-color: rgb(var(--sidebar-bg));
+  background-image: var(--sidebar-grad);
+}
+
+.hero-glass-panel {
+  background-color: rgb(var(--hero-panel));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgb(var(--hero-panel-border));
+}
+
+/* Scrollbar tipis & rapi untuk sidebar dan modal (menggantikan scrollbar tebal hitam Windows) */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--border-strong)) transparent;
+}
+
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scroll::-webkit-scrollbar-thumb {
+  background-color: rgb(var(--border-strong) / 0.65);
+  border-radius: 9999px;
+}
+
+/* Scrollbar ultra-tipis khusus sidebar agar ikon tetap simetris saat sidebar diciutkan */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: rgb(255 255 255 / 0.22);
+  border-radius: 9999px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(255 255 255 / 0.38);
+}
+
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(var(--text-tertiary) / 0.7);
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@keyframes bell-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(13deg);
+  }
+  45% {
+    transform: rotate(-11deg);
+  }
+  70% {
+    transform: rotate(7deg);
+  }
+}
+
+.animate-bell-wiggle {
+  animation: bell-wiggle 0.55s ease-in-out;
+}
+
+@media (pointer: coarse) {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
 /* Preferensi pengurangan gerakan tingkat aplikasi & sistem operasi */

@@ -90,24 +90,24 @@ export function LoginView() {
             : { x: 0 }
         }
         transition={{ duration: 0.3 }}
-        className="space-y-6"
+        className="space-y-5 short-landscape:space-y-3"
       >
-        <div className="space-y-4">
-          <div className="flex items-center gap-3.5">
+        <div className="space-y-3 short-landscape:space-y-1.5">
+          <div className="flex items-center gap-3.5 short-landscape:gap-2.5">
             <BrandLogo size="lg" />
             <div>
-              <strong className="block font-display text-xl font-bold leading-tight tracking-tight text-ink">
+              <strong className="block font-display text-xl font-extrabold leading-tight tracking-tight text-ink short-landscape:text-lg">
                 SAAS
               </strong>
               <span className="block text-xs font-medium text-ink-muted">{appEnv.appName}</span>
             </div>
           </div>
 
-          <div className="space-y-1 pt-1">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
+          <div className="space-y-1 pt-1 short-landscape:pt-0">
+            <h2 className="font-editorial text-[1.75rem] font-semibold leading-tight tracking-[-0.02em] text-ink short-landscape:text-xl">
               Masuk ke akun Anda
             </h2>
-            <p className="text-sm text-ink-muted">
+            <p className="text-sm text-ink-muted short-landscape:text-xs">
               Gunakan nama pengguna administrator, NIDN dosen, atau NIM mahasiswa Anda.
             </p>
           </div>
@@ -119,7 +119,7 @@ export function LoginView() {
           </Notice>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4 short-landscape:space-y-2.5">
           <Input
             label="Nama pengguna"
             placeholder="Masukkan username, NIM, atau NIDN"
@@ -141,7 +141,7 @@ export function LoginView() {
             {...register('password')}
           />
 
-          <div className="pt-1">
+          <div className="pt-1 short-landscape:pt-0.5">
             <Button
               type="submit"
               variant="brand"
@@ -155,7 +155,7 @@ export function LoginView() {
           </div>
         </form>
 
-        <p className="border-t border-line pt-4 text-xs leading-relaxed text-ink-muted">
+        <p className="border-t border-line pt-3.5 text-xs leading-relaxed text-ink-muted short-landscape:pt-2">
           Lupa kata sandi? Hubungi administrator akademik untuk membuat kata sandi sementara.
         </p>
       </motion.div>

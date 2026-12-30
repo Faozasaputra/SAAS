@@ -6,15 +6,15 @@ import { cn } from '@/utils/cn';
 import { formatPercent } from '@/utils/format';
 
 const ZONE_FILL: Record<Exclude<AttendanceZone, null>, string> = {
-  aman: 'bg-emerald-400',
-  mendekati: 'bg-amber-400',
-  kurang: 'bg-red-400',
+  aman: 'bg-emerald-600 dark:bg-emerald-400',
+  mendekati: 'bg-amber-500 dark:bg-amber-400',
+  kurang: 'bg-red-600 dark:bg-red-400',
 };
 
 const ZONE_TEXT: Record<Exclude<AttendanceZone, null>, string> = {
-  aman: 'text-emerald-300',
-  mendekati: 'text-amber-300',
-  kurang: 'text-red-300',
+  aman: 'text-success-ink',
+  mendekati: 'text-warning-ink',
+  kurang: 'text-danger-ink',
 };
 
 export interface FlatAttendanceBars2DProps {
@@ -25,7 +25,7 @@ export interface FlatAttendanceBars2DProps {
 
 /**
  * Visualisasi 2D kehadiran per kelas pada Hero Dashboard Administrator.
- * Digunakan sebagai tampilan bawaan Fase 6, mode >12 kelas, serta fallback WebGL pada Fase 8.
+ * Menyesuaikan kontras permukaan terang maupun gelap secara otomatis.
  */
 export function FlatAttendanceBars2D({
   classes,
@@ -39,11 +39,11 @@ export function FlatAttendanceBars2D({
 
   if (measured.length === 0) {
     return (
-      <div className="flex h-full min-h-[190px] flex-col items-center justify-center rounded-2xl border border-white/15 bg-slate-950/35 p-5 text-center">
-        <p className="text-sm font-medium text-slate-200">
+      <div className="hero-glass-panel flex h-full min-h-[190px] flex-col items-center justify-center rounded-2xl border p-5 text-center backdrop-blur-md">
+        <p className="text-sm font-semibold text-ink">
           Grafik muncul setelah presensi pertama disimpan.
         </p>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-ink-muted">
           Batas minimum kehadiran saat ini {formatPercent(threshold)}.
         </p>
       </div>
@@ -58,11 +58,11 @@ export function FlatAttendanceBars2D({
     <div
       role="region"
       aria-label={`Kehadiran per kelas. Batas ${formatPercent(threshold)}.`}
-      className="flex h-full flex-col justify-between rounded-2xl border border-white/15 bg-slate-950/35 p-4 backdrop-blur-sm sm:p-5"
+      className="hero-glass-panel flex h-full flex-col justify-between rounded-2xl border p-4 backdrop-blur-md sm:p-5"
     >
-      <div className="mb-3 flex items-center justify-between gap-2 text-xs text-slate-300">
-        <span className="font-semibold text-white">Kehadiran per kelas</span>
-        <span className="rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 font-medium text-amber-200">
+      <div className="mb-3 flex items-center justify-between gap-2 text-xs">
+        <span className="font-bold text-ink">Kehadiran per kelas</span>
+        <span className="rounded-full border border-warning/30 bg-warning-soft px-2.5 py-0.5 font-semibold text-warning-ink">
           Batas {formatPercent(threshold)}
         </span>
       </div>
@@ -77,22 +77,24 @@ export function FlatAttendanceBars2D({
               key={item.id}
               to={`/kelas/${item.id}#kehadiran`}
               title={`${item.label} — Kehadiran ${formatPercent(item.percent)} (${ZONE_DESCRIPTIONS[zone]}). ${item.risk} peserta di bawah batas.`}
-              className="group block rounded-lg px-2 py-1.5 transition hover:bg-white/10"
+              className="group block rounded-xl px-2.5 py-1.5 transition hover:bg-sunken/80 dark:hover:bg-white/10"
             >
               <div className="mb-1 flex items-center justify-between gap-2 text-xs">
-                <span className="truncate font-medium text-slate-100 group-hover:text-white">
+                <span className="truncate font-semibold text-ink group-hover:text-brand">
                   {item.label}
                 </span>
                 <span className="flex shrink-0 items-center gap-2 tabular-nums">
                   {item.risk > 0 && (
-                    <span className="text-[11px] text-amber-200/90">{item.risk} berisiko</span>
+                    <span className="rounded-md bg-warning-soft px-1.5 py-0.5 text-xs font-semibold text-warning-ink">
+                      {item.risk} berisiko
+                    </span>
                   )}
                   <strong className={cn('font-bold', ZONE_TEXT[zone])}>
                     {formatPercent(item.percent)}
                   </strong>
                 </span>
               </div>
-              <div className="relative h-2 w-full overflow-hidden rounded-full bg-white/15">
+              <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-sunken dark:bg-white/15">
                 <div
                   style={{ width: `${clamped}%` }}
                   className={cn('h-full rounded-full transition-all duration-500', ZONE_FILL[zone])}
@@ -100,7 +102,7 @@ export function FlatAttendanceBars2D({
                 <span
                   aria-hidden="true"
                   style={{ left: `${clampedThreshold}%` }}
-                  className="absolute inset-y-0 w-0.5 bg-white/80"
+                  className="absolute inset-y-0 w-0.5 bg-slate-900/70 dark:bg-white/85"
                 />
               </div>
             </Link>
@@ -109,11 +111,11 @@ export function FlatAttendanceBars2D({
       </div>
 
       {hasMore && (
-        <div className="mt-3 border-t border-white/10 pt-2.5 text-right">
+        <div className="mt-3 border-t border-line pt-2.5 text-right">
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="text-xs font-semibold text-emerald-300 hover:text-emerald-200 hover:underline"
+            className="text-xs font-semibold text-brand hover:underline"
           >
             {expanded ? 'Ringkas daftar' : `Tampilkan semua (${measured.length} kelas)`}
           </button>

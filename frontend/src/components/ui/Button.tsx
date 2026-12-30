@@ -15,24 +15,24 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   brand:
-    'bg-brand text-white border-transparent shadow-xs hover:bg-brand-hover active:translate-y-px',
+    'bg-brand text-brand-on border-transparent shadow-xs hover:bg-brand-hover active:scale-[0.985]',
   primary:
-    'bg-primary text-primary-ink border-transparent shadow-xs hover:bg-primary-hover active:translate-y-px',
+    'bg-primary text-primary-ink border-transparent shadow-xs hover:bg-primary-hover active:scale-[0.985]',
   secondary:
-    'bg-elevated text-ink border-line-strong shadow-xs hover:bg-sunken active:translate-y-px',
+    'bg-surface text-ink border-line-strong shadow-xs hover:border-brand/50 hover:bg-sunken/70 active:scale-[0.985]',
   outline:
-    'bg-transparent text-ink border-line-strong hover:bg-sunken active:translate-y-px',
+    'bg-transparent text-ink border-line-strong hover:border-brand/50 hover:bg-sunken/70 active:scale-[0.985]',
   ghost:
-    'bg-transparent text-ink border-transparent hover:bg-sunken active:translate-y-px',
+    'bg-transparent text-ink border-transparent hover:bg-sunken active:scale-[0.985]',
   danger:
-    'bg-red-600 text-white border-transparent shadow-xs hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-500 active:translate-y-px',
+    'bg-red-700 text-white border-transparent shadow-xs hover:bg-red-800 dark:bg-red-500 dark:text-slate-950 dark:hover:bg-red-400 active:scale-[0.985]',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-9 px-3 py-1.5 text-xs gap-1.5 rounded-md',
-  md: 'min-h-10 px-4 py-2 text-sm gap-2 rounded-lg',
-  lg: 'min-h-12 px-5 py-2.5 text-base gap-2.5 rounded-lg',
-  icon: 'h-10 w-10 p-0 rounded-lg justify-center',
+  sm: 'min-h-9 max-sm:min-h-10 px-3.5 py-1.5 text-xs gap-1.5 rounded-md',
+  md: 'min-h-10 max-sm:min-h-11 px-4 py-2 text-sm gap-2 rounded-lg',
+  lg: 'min-h-12 px-5 py-2.5 text-[15px] gap-2.5 rounded-xl',
+  icon: 'h-10 w-10 max-sm:h-11 max-sm:w-11 p-0 rounded-lg justify-center',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -58,8 +58,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
       className={cn(
-        'inline-flex items-center justify-center border font-semibold transition-colors select-none',
-        'disabled:cursor-not-allowed disabled:opacity-55',
+        'inline-flex items-center justify-center border font-semibold transition-all duration-150 select-none',
+        'disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className,

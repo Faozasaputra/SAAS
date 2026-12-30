@@ -1,35 +1,21 @@
-import { AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle, BookOpen, RefreshCw } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Button } from './Button';
 import { cn } from '@/utils/cn';
+import { Button } from './Button';
 
-function LayeredStateIllustration({ isError = false }: { isError?: boolean }) {
+function AcademicStateMark({ isError = false }: { isError?: boolean }) {
   return (
-    <svg
-      viewBox="0 0 92 72"
+    <span
       aria-hidden="true"
-      className="h-16 w-20 shrink-0"
+      className={cn(
+        'inline-flex h-12 w-12 items-center justify-center rounded-xl border',
+        isError
+          ? 'border-danger/30 bg-danger-soft text-danger-ink'
+          : 'border-line bg-sunken text-ink-muted',
+      )}
     >
-      <path
-        d="M46 34 88 52 46 70 4 52z"
-        className="fill-slate-200/80 stroke-slate-300 dark:fill-slate-800 dark:stroke-slate-700"
-        strokeWidth="1.2"
-      />
-      <path
-        d="M46 18 88 36 46 54 4 36z"
-        className={cn(
-          'stroke-width-[1.2]',
-          isError
-            ? 'fill-red-100 stroke-red-300 dark:fill-red-950/60 dark:stroke-red-800'
-            : 'fill-emerald-100/90 stroke-emerald-300 dark:fill-emerald-950/60 dark:stroke-emerald-800',
-        )}
-      />
-      <path
-        d="M46 2 88 20 46 38 4 20z"
-        className="fill-white stroke-slate-300 dark:fill-slate-900 dark:stroke-slate-700"
-        strokeWidth="1.2"
-      />
-    </svg>
+      {isError ? <AlertCircle className="h-5 w-5" /> : <BookOpen className="h-5 w-5" />}
+    </span>
   );
 }
 
@@ -45,14 +31,16 @@ export function EmptyState({ title, description, action, icon, className }: Empt
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-2 px-6 py-11 text-center',
+        'flex flex-col items-center justify-center gap-2 px-6 py-12 text-center',
         className,
       )}
     >
-      {icon ?? <LayeredStateIllustration />}
-      <h3 className="mt-1 font-display text-base font-semibold text-ink">{title}</h3>
-      {description && <p className="max-w-md text-sm text-ink-muted">{description}</p>}
-      {action && <div className="mt-2">{action}</div>}
+      {icon ?? <AcademicStateMark />}
+      <h3 className="mt-1.5 font-display text-base font-semibold text-ink">{title}</h3>
+      {description && (
+        <p className="max-w-md text-sm leading-relaxed text-ink-muted">{description}</p>
+      )}
+      {action && <div className="mt-3">{action}</div>}
     </div>
   );
 }
@@ -80,21 +68,15 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        'flex flex-col items-center justify-center gap-2.5 px-6 py-11 text-center',
+        'flex flex-col items-center justify-center gap-2.5 px-6 py-12 text-center',
         className,
       )}
     >
-      <div className="relative">
-        <LayeredStateIllustration isError />
-        <AlertCircle
-          aria-hidden="true"
-          className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-surface text-red-600 dark:text-red-400"
-        />
-      </div>
-      <h3 className="mt-1 font-display text-base font-semibold text-ink">{title}</h3>
-      <p className="max-w-md text-sm text-ink-muted">{resolvedMessage}</p>
+      <AcademicStateMark isError />
+      <h3 className="mt-1.5 font-display text-base font-semibold text-ink">{title}</h3>
+      <p className="max-w-md text-sm leading-relaxed text-ink-muted">{resolvedMessage}</p>
       {onRetry && (
-        <div className="mt-2">
+        <div className="mt-3">
           <Button
             variant="secondary"
             size="sm"

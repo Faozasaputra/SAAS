@@ -89,3 +89,64 @@ def test_total_bobot_harus_100():
         settings.update({"grade.weight_assignment": "30"})
     settings.update({"grade.weight_assignment": "30", "grade.weight_midterm": "30"})
     assert settings.get("grade.weight_assignment") == 30
+
+
+def test_excel_menyertakan_rumus_otomatis_dan_tetap_aman_dari_injeksi():
+    import io
+    from openpyxl import load_workbook
+    from application.services import exporting, gradebook, tabular
+
+    # 1. Laporan Nilai berisi rumus AVERAGE, MAX, MIN, COUNTA, dan COUNTIF sekaligus menolak injeksi teks pengguna
+    report_bytes = exporting.to_xlsx(
+        {
+            "title": "Laporan Nilai",
+            "subtitle": "Kelas Uji.",
+            "columns": ["Kelas", "NIM", "Nama", "Tugas", "UTS", "UAS", "Nilai akhir", "Huruf", "Status"],
+            "rows": [
+                ["IF101 A", "2401", "=HYPERLINK(\"x\")", 80, 75, 90, 81.5, "B", "Lulus"],
+                ["IF101 A", "2402", "Mahasiswa Dua", 50, 45, 40, 44.0, "E", "Gagal"],
+            ],
+        },
+        "Kampus Contoh",
+    )
+    wb = load_workbook(io.BytesIO(report_bytes))
+    ws = wb["Laporan"]
+    assert ws["C5"].value == "'=HYPERLINK(\"x\")"
+    all_cells = [str(c) for row in ws.iter_rows(values_only=True) for c in row if c is not None]
+    assert any(c.startswith("=COUNTA(") for c in all_cells)
+    assert any("AVERAGE(" in c and c.startswith("=") for c in all_cells)
+    assert any("MAX(" in c and c.startswith("=") for c in all_cells)
+    assert any("MIN(" in c and c.startswith("=") for c in all_cells)
+    assert any('COUNTIF(' in c and '"Lulus"' in c for c in all_cells)
+
+    # 2. Template isian nilai memiliki rumus per baris (Nilai Akhir, Nilai Huruf, Kelulusan) & lembar Ringkasan Rumus
+    comps = [
+        SimpleNamespace(name="Tugas", weight=Decimal("20")),
+        SimpleNamespace(name="UTS", weight=Decimal("40")),
+        SimpleNamespace(name="UAS", weight=Decimal("40")),
+    ]
+    scales = [
+        SimpleNamespace(letter="A", min_score=Decimal("85"), is_passing=True),
+        SimpleNamespace(letter="B", min_score=Decimal("70"), is_passing=True),
+        SimpleNamespace(letter="C", min_score=Decimal("56"), is_passing=True),
+        SimpleNamespace(letter="D", min_score=Decimal("45"), is_passing=False),
+        SimpleNamespace(letter="E", min_score=Decimal("0"), is_passing=False),
+    ]
+    final_f, letter_f, pass_f = gradebook._build_grade_excel_formulas(comps, scales, row_num=2, first_comp_col=5)
+    assert final_f == '=IF(COUNT(E2:G2)=3, ROUND((E2*20+F2*40+G2*40)/100, 2), "")'
+    assert letter_f.startswith("=IF(H2=")
+    assert '"Lulus"' in pass_f and '"Gagal"' in pass_f
+
+    tpl_bytes = exporting.sheet(
+        "Nilai",
+        ["Kode MK", "Kelas", "NIM", "Nama", "Tugas", "UTS", "UAS", "Nilai Akhir (Otomatis)", "Nilai Huruf (Otomatis)", "Kelulusan (Otomatis)"],
+        [["IF101", "A", "24010001", "Mahasiswa 1", 80, 75, 90, final_f, letter_f, pass_f]],
+        formula_columns=("Nilai Akhir (Otomatis)", "Nilai Huruf (Otomatis)", "Kelulusan (Otomatis)"),
+    )
+    tpl_wb = load_workbook(io.BytesIO(tpl_bytes))
+    assert tpl_wb.sheetnames == ["Nilai", "Ringkasan Rumus"]
+    assert tpl_wb["Nilai"]["H2"].value.startswith("=IF(COUNT(E2:G2)=3")
+    assert str(tpl_wb["Ringkasan Rumus"]["B5"].value).startswith("=COUNTA(")
+    # Tetap terbaca bersih oleh tabular.read saat diunggah kembali
+    parsed_df = tabular.read("isian-nilai.xlsx", tpl_bytes)
+    assert list(parsed_df["NIM"]) == ["24010001"]

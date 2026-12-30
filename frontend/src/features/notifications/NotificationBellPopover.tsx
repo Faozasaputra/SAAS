@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Bell, Volume2, VolumeX } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Badge, StatusBadge } from '@/components/ui/Badge';
@@ -11,6 +12,7 @@ import { queryKeys } from '@/services/queryKeys';
 import { usePreferencesStore } from '@/stores/preferencesStore';
 import { useToastStore } from '@/stores/toastStore';
 import type { AlertPriority, NotificationItem } from '@/types/domain';
+import { cn } from '@/utils/cn';
 import { ensureAudioUnlockListeners, playAlarmBeep } from '@/utils/alarmAudio';
 import { formatDateTime } from '@/utils/format';
 
@@ -38,10 +40,6 @@ function writeLastSeenId(storageKey: string, id: number): void {
 }
 
 export interface NotificationBellPopoverProps {
-  /**
-   * Dalam mode unit test Vitest, polling latar dimatikan secara default supaya tidak
-   * mengganggu pengujian halaman lain, kecuali diaktifkan eksplisit untuk menguji poller.
-   */
   enablePollingInTest?: boolean;
 }
 
@@ -57,6 +55,7 @@ export function NotificationBellPopover({
 
   const [open, setOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [bellRingKey, setBellRingKey] = useState(0);
   const [panelItems, setPanelItems] = useState<NotificationItem[]>([]);
   const [isLoadingPanel, setIsLoadingPanel] = useState(false);
   const [panelError, setPanelError] = useState<string | null>(null);
@@ -125,6 +124,7 @@ export function NotificationBellPopover({
           const top = urgent.reduce((a, b) =>
             PRIORITY_RANK[b.priority] > PRIORITY_RANK[a.priority] ? b : a,
           );
+          setBellRingKey((k) => k + 1);
           pushToast({
             title:
               urgent.length > 1
@@ -291,21 +291,28 @@ export function NotificationBellPopover({
         aria-label={
           unreadCount > 0 ? `Notifikasi, ${unreadCount} belum dibaca` : 'Notifikasi'
         }
-        className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted transition hover:bg-sunken hover:text-ink"
+        className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-ink-muted transition hover:bg-sunken hover:text-ink"
       >
-        <Bell className="h-5 w-5" aria-hidden="true" />
+        <Bell
+          key={bellRingKey}
+          className={cn('h-5 w-5', bellRingKey > 0 && 'animate-bell-wiggle')}
+          aria-hidden="true"
+        />
         {unreadCount > 0 && (
-          <span className="absolute right-1 top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 py-0.5 text-[10px] font-bold leading-none text-white tabular-nums">
+          <span className="absolute right-1 top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-danger px-1 py-0.5 text-[11px] font-bold leading-none text-white tabular-nums">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div
+        <motion.div
           role="dialog"
           aria-label="Panel notifikasi"
-          className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-line bg-surface shadow-float sm:w-96"
+          initial={{ opacity: 0, y: -6, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.15, ease: 'easeOut' }}
+          className="glass-elevated fixed inset-x-3 top-16 z-50 overflow-hidden rounded-2xl border sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96"
         >
           <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
             <h2 className="font-display text-sm font-bold text-ink">Notifikasi</h2>
@@ -322,7 +329,7 @@ export function NotificationBellPopover({
                 }
                 aria-pressed={sound}
                 onClick={() => void handleToggleSound()}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition hover:bg-sunken hover:text-ink"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted transition hover:bg-sunken hover:text-ink after:absolute after:-inset-1"
               >
                 {sound ? (
                   <Volume2 className="h-4 w-4 text-brand" aria-hidden="true" />
@@ -333,7 +340,7 @@ export function NotificationBellPopover({
             </div>
           </header>
 
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-96 short-landscape:max-h-56 overflow-y-auto">
             {isLoadingPanel ? (
               <div className="space-y-2.5 p-4">
                 <div className="h-12 animate-pulse rounded-xl bg-sunken" />
@@ -358,7 +365,7 @@ export function NotificationBellPopover({
                         </strong>
                         {!item.read_at && <Badge variant="brand">Baru</Badge>}
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                         <span>
                           {item.source ?? 'Sistem'}, {formatDateTime(item.created_at)}
                         </span>
@@ -382,7 +389,7 @@ export function NotificationBellPopover({
               Buka semua notifikasi
             </Link>
           </footer>
-        </div>
+        </motion.div>
       )}
     </div>
   );

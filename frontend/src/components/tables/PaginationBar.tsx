@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import type { SelectOption } from '@/components/ui/Select';
@@ -35,15 +35,15 @@ export function TableToolbar({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center gap-2.5 border-b border-line px-4 py-3.5 sm:px-5',
+        'flex flex-wrap items-center gap-3 border-b border-line px-4 py-3.5 sm:px-5',
         className,
       )}
     >
       {onSearchChange && (
-        <div className="relative min-w-[210px] flex-1">
+        <div className="relative min-w-[220px] flex-1">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
           />
           <input
             type="search"
@@ -51,26 +51,31 @@ export function TableToolbar({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
-            className="min-h-10 w-full rounded-lg border border-line-strong bg-elevated py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink-subtle hover:border-slate-400 dark:hover:border-slate-500"
+            className="min-h-10 w-full rounded-lg border border-line-strong bg-surface py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink-subtle transition hover:border-brand/50"
           />
         </div>
       )}
 
       {filters.map((filter) => (
-        <select
-          key={filter.name}
-          aria-label={filter.label}
-          value={filter.value}
-          onChange={(event) => filter.onChange(event.target.value)}
-          className="min-h-10 rounded-lg border border-line-strong bg-elevated px-3 py-2 text-sm text-ink hover:border-slate-400 dark:hover:border-slate-500"
-        >
-          <option value="">{filter.label}</option>
-          {filter.options.map((opt) => (
-            <option key={String(opt.value)} value={opt.value} disabled={opt.disabled}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+        <div key={filter.name} className="relative">
+          <select
+            aria-label={filter.label}
+            value={filter.value}
+            onChange={(event) => filter.onChange(event.target.value)}
+            className="min-h-10 appearance-none rounded-lg border border-line-strong bg-surface py-2 pl-3.5 pr-9 text-sm font-medium text-ink transition hover:border-brand/50"
+          >
+            <option value="">{filter.label}</option>
+            {filter.options.map((opt) => (
+              <option key={String(opt.value)} value={opt.value} disabled={opt.disabled}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+          />
+        </div>
       ))}
 
       {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}

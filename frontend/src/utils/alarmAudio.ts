@@ -2,8 +2,14 @@ import { usePreferencesStore } from '@/stores/preferencesStore';
 import type { AlertPriority } from '@/types/domain';
 
 let sharedAudioCtx: AudioContext | null = null;
-let pendingPriority: AlertPriority | null = null;
+let pendingAlarm: { priority: AlertPriority; queuedAt: number } | null = null;
 let unlockListenersInstalled = false;
+
+/**
+ * Maksimum usia antrean audio tertunda (4 detik) agar klik pengguna beberapa menit kemudian
+ * tidak memicu bunyi mengejutkan tanpa konteks visual.
+ */
+const MAX_PENDING_AUDIO_AGE_MS = 4000;
 
 function getAudioContextClass(): typeof AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -22,10 +28,12 @@ async function tryUnlockAudio(): Promise<void> {
     if (sharedAudioCtx.state === 'suspended') {
       await sharedAudioCtx.resume();
     }
-    if (pendingPriority && sharedAudioCtx.state === 'running') {
-      const next = pendingPriority;
-      pendingPriority = null;
-      playAlarmBeep(next);
+    if (pendingAlarm && sharedAudioCtx.state === 'running') {
+      const next = pendingAlarm;
+      pendingAlarm = null;
+      if (Date.now() - next.queuedAt <= MAX_PENDING_AUDIO_AGE_MS) {
+        playAlarmBeep(next.priority);
+      }
     }
   } catch {
     // Browser masih menahan pemutaran audio sebelum interaksi langsung.
@@ -43,8 +51,8 @@ export function ensureAudioUnlockListeners(): void {
 }
 
 /**
- * Memainkan dua atau tiga nada segitiga singkat (< 1 detik) untuk notifikasi penting,
- * mereplikasi fungsi beep() pada core/notify.js.
+ * Memainkan chime harmonik hangat (gelombang sine + low-pass filter lembut < 1 detik)
+ * untuk notifikasi penting, nyaman bagi penggunaan jangka panjang di ruang akademik.
  */
 export function playAlarmBeep(priority: AlertPriority = 'warning'): boolean {
   if (!usePreferencesStore.getState().sound) return false;
@@ -60,25 +68,35 @@ export function playAlarmBeep(priority: AlertPriority = 'warning'): boolean {
   }
 
   if (sharedAudioCtx.state !== 'running') {
-    pendingPriority = priority;
+    pendingAlarm = { priority, queuedAt: Date.now() };
     return false;
   }
 
-  const tones = priority === 'critical' ? [784, 622, 784] : [659, 880];
+  // Interval musikal hangat: C5 -> G5 untuk warning; D5 -> A4 -> D5 untuk critical
+  const tones = priority === 'critical' ? [587.33, 440, 587.33] : [523.25, 783.99];
   tones.forEach((frequency, index) => {
     if (!sharedAudioCtx) return;
     const oscillator = sharedAudioCtx.createOscillator();
     const gain = sharedAudioCtx.createGain();
-    const start = sharedAudioCtx.currentTime + index * 0.2;
+    const start = sharedAudioCtx.currentTime + index * 0.19;
 
-    oscillator.type = 'triangle';
+    oscillator.type = 'sine';
     oscillator.frequency.value = frequency;
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(0.16, start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
-    oscillator.connect(gain).connect(sharedAudioCtx.destination);
+    gain.gain.exponentialRampToValueAtTime(0.12, start + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
+
+    if (typeof sharedAudioCtx.createBiquadFilter === 'function') {
+      const filter = sharedAudioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 1650;
+      oscillator.connect(filter).connect(gain).connect(sharedAudioCtx.destination);
+    } else {
+      oscillator.connect(gain).connect(sharedAudioCtx.destination);
+    }
+
     oscillator.start(start);
-    oscillator.stop(start + 0.25);
+    oscillator.stop(start + 0.3);
   });
 
   return true;

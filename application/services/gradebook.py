@@ -226,16 +226,111 @@ def _report(item, classes):
     return name
 
 
+def _build_grade_excel_formulas(manual_components, scales, row_num, first_comp_col=5):
+    """Membangun rumus Excel otomatis per baris mahasiswa untuk Nilai Akhir, Nilai Huruf, dan Kelulusan."""
+    comp_count = len(manual_components)
+    if comp_count == 0:
+        return ()
+
+    first_let = exporting.get_column_letter(first_comp_col)
+    last_let = exporting.get_column_letter(first_comp_col + comp_count - 1)
+    final_col_idx = first_comp_col + comp_count
+    final_let = exporting.get_column_letter(final_col_idx)
+
+    total_weight = sum(float(c.weight) for c in manual_components)
+    divisor = total_weight if total_weight > 0 else 100.0
+    weighted_terms = "+".join(
+        f"{exporting.get_column_letter(first_comp_col + idx)}{row_num}*{float(comp.weight):g}"
+        for idx, comp in enumerate(manual_components)
+    )
+    count_range = f"{first_let}{row_num}:{last_let}{row_num}"
+    final_formula = exporting.Formula(
+        f'=IF(COUNT({count_range})={comp_count}, ROUND(({weighted_terms})/{divisor:g}, 2), "")'
+    )
+
+    # Susun nested IF untuk konversi nilai huruf sesuai skala nilai aktif
+    ordered_scales = sorted(scales, key=lambda s: float(s.min_score), reverse=True)
+    if ordered_scales:
+        letter_expr = '""'
+        for sc in reversed(ordered_scales):
+            safe_letter = str(sc.letter).replace('"', '""')
+            letter_expr = f'IF({final_let}{row_num}>={float(sc.min_score):g}, "{safe_letter}", {letter_expr})'
+        letter_formula = exporting.Formula(f'=IF({final_let}{row_num}="", "", {letter_expr})')
+
+        passing_mins = [float(s.min_score) for s in ordered_scales if s.is_passing]
+        pass_threshold = min(passing_mins) if passing_mins else 55.0
+        pass_formula = exporting.Formula(
+            f'=IF(COUNT({count_range})=0, "", IF({final_let}{row_num}="", "Belum lengkap", IF({final_let}{row_num}>={pass_threshold:g}, "Lulus", "Gagal")))'
+        )
+    else:
+        letter_formula = exporting.Formula(f'=IF({final_let}{row_num}="", "", "-")')
+        pass_formula = exporting.Formula(f'=IF({final_let}{row_num}="", "", "-")')
+
+    return (final_formula, letter_formula, pass_formula)
+
+
 def template(klass, kind):
-    """Berkas siap isi berisi NIM dan nama peserta kelas."""
+    """Berkas siap isi berisi NIM, nama peserta kelas, serta rumus Excel otomatis."""
     members = db.session.scalars(db.select(Enrollment).where(Enrollment.class_id == klass.id).options(db.joinedload(Enrollment.student))).all()
     members.sort(key=lambda member: member.student.nim)
     head = [COURSE, CLASS, NIM, NAME]
+    sheet_title = kind.title()
+
     if kind == "nilai":
-        head += [component.name for component in klass.components if not component.assignments]
-        rows = [[klass.course.code, klass.code, m.student.nim, m.student.name] for m in members]
-    else:
-        head += [MEETING, STATE, TIME, NOTE]
-        waiting = [m for m in klass.meetings if m.status == "terjadwal" and m.date <= today()] or [m for m in klass.meetings if m.status == "berlangsung"][-1:]
-        rows = [[klass.course.code, klass.code, m.student.nim, m.student.name, meeting.number, "hadir", "", ""] for meeting in waiting for m in members]
-    return exporting.sheet(kind.title(), head, rows)
+        manual_components = [component for component in klass.components if not component.assignments]
+        head += [component.name for component in manual_components]
+        formula_cols = ()
+        summary_metrics = []
+        scales = settings.scales()
+
+        if manual_components:
+            formula_cols = (
+                "Nilai Akhir (Otomatis)",
+                "Nilai Huruf (Otomatis)",
+                "Kelulusan (Otomatis)",
+            )
+            head += list(formula_cols)
+
+        rows = []
+        for idx, m in enumerate(members, start=2):
+            base_row = [klass.course.code, klass.code, m.student.nim, m.student.name]
+            if manual_components:
+                base_row += [""] * len(manual_components)
+                base_row += list(_build_grade_excel_formulas(manual_components, scales, idx, first_comp_col=5))
+            rows.append(base_row)
+
+        max_r = max(len(rows) + 1, 2)
+        if manual_components:
+            for c_idx, comp in enumerate(manual_components):
+                c_let = exporting.get_column_letter(5 + c_idx)
+                summary_metrics.append(
+                    (f"Rata-rata {comp.name}", f"=IFERROR(ROUND(AVERAGE('{sheet_title}'!{c_let}2:{c_let}{max_r}), 2), 0)")
+                )
+            final_let = exporting.get_column_letter(5 + len(manual_components))
+            pass_let = exporting.get_column_letter(5 + len(manual_components) + 2)
+            summary_metrics += [
+                ("Rata-rata Nilai Akhir", f"=IFERROR(ROUND(AVERAGE('{sheet_title}'!{final_let}2:{final_let}{max_r}), 2), 0)"),
+                ("Nilai Akhir Tertinggi", f"=IFERROR(MAX('{sheet_title}'!{final_let}2:{final_let}{max_r}), 0)"),
+                ("Nilai Akhir Terendah", f"=IFERROR(MIN('{sheet_title}'!{final_let}2:{final_let}{max_r}), 0)"),
+                ("Jumlah Lulus", f'=COUNTIF(\'{sheet_title}\'!{pass_let}2:{pass_let}{max_r}, "Lulus")'),
+                ("Jumlah Gagal", f'=COUNTIF(\'{sheet_title}\'!{pass_let}2:{pass_let}{max_r}, "Gagal")'),
+            ]
+        return exporting.sheet(sheet_title, head, rows, formula_columns=formula_cols, summary_metrics=summary_metrics)
+
+    head += [MEETING, STATE, TIME, NOTE]
+    waiting = [m for m in klass.meetings if m.status == "terjadwal" and m.date <= today()] or [m for m in klass.meetings if m.status == "berlangsung"][-1:]
+    rows = [[klass.course.code, klass.code, m.student.nim, m.student.name, meeting.number, "hadir", "", ""] for meeting in waiting for m in members]
+    max_r = max(len(rows) + 1, 201)
+    st_rng = f"'{sheet_title}'!F2:F{max_r}"
+    n_rng = f"'{sheet_title}'!C2:C{max_r}"
+    presence_metrics = [
+        ("Total Hadir", f'=COUNTIF({st_rng}, "hadir")+COUNTIF({st_rng}, "h")'),
+        ("Total Izin", f'=COUNTIF({st_rng}, "izin")+COUNTIF({st_rng}, "i")'),
+        ("Total Sakit", f'=COUNTIF({st_rng}, "sakit")+COUNTIF({st_rng}, "s")'),
+        ("Total Alpa", f'=COUNTIF({st_rng}, "alpa")+COUNTIF({st_rng}, "a")'),
+        (
+            "Persentase Hadir (%)",
+            f'=IF(COUNTA({n_rng})>0, ROUND((COUNTIF({st_rng}, "hadir")+COUNTIF({st_rng}, "h"))/COUNTA({n_rng})*100, 1), 0)',
+        ),
+    ]
+    return exporting.sheet(sheet_title, head, rows, summary_metrics=presence_metrics)

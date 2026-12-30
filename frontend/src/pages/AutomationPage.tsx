@@ -540,15 +540,7 @@ export default function AutomationPage() {
         description="Job dijalankan oleh worker yang terpisah dari web."
       />
 
-      <div className="space-y-2">
-        <WorkerStatusBanner worker={worker} />
-        {!worker.online && (
-          <p className="text-xs text-ink-muted">
-            Jalankan <code>scripts\start-worker.ps1</code>, atau pasang otomatis dengan{' '}
-            <code>scripts\install-tasks.ps1</code>.
-          </p>
-        )}
-      </div>
+      <WorkerStatusBanner worker={worker} />
 
       <Tabs
         syncHash

@@ -30,7 +30,14 @@ export function describeDueCountdown(dueAtIso: string, nowMs = Date.now()): DueC
   };
 }
 
+const ACADEMIC_PREFIXES = new Set(['dr.', 'prof.', 'ir.', 'h.', 'hj.', 'drg.', 'drh.']);
+
 export function firstNameGreeting(fullName: string | undefined | null): string {
-  const first = fullName?.trim().split(/\s+/)[0];
-  return first ? `Halo, ${first}` : 'Halo';
+  const parts = fullName?.trim().split(/\s+/).filter(Boolean) ?? [];
+  if (parts.length === 0) return 'Halo';
+  const [first, second] = parts;
+  if (second && ACADEMIC_PREFIXES.has(first.toLowerCase())) {
+    return `Halo, ${first} ${second}`;
+  }
+  return `Halo, ${first}`;
 }

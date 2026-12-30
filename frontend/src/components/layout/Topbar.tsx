@@ -29,8 +29,8 @@ export function Topbar({
   const setGlobalSearchOpen = useUiStore((s) => s.setGlobalSearchOpen);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/85 px-4 py-2.5 backdrop-blur-md sm:px-6">
-      <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-30 flex h-16 items-center border-b border-line bg-surface/90 px-4 backdrop-blur-md sm:px-6 lg:px-10 short-landscape:h-12">
+      <div className="mx-auto flex w-full max-w-[1380px] items-center gap-3">
         <button
           type="button"
           onClick={() => setMobileDrawerOpen(true)}
@@ -42,17 +42,17 @@ export function Topbar({
 
         <Breadcrumb />
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+        <div className="ml-auto flex items-center gap-2">
           {searchSlot ?? (
             <button
               type="button"
               onClick={() => setGlobalSearchOpen(true)}
               aria-label="Pencarian cepat"
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-line bg-sunken/70 px-3 py-1.5 text-xs font-medium text-ink-muted transition hover:border-line-strong hover:text-ink"
+              className="inline-flex min-h-9 items-center gap-2.5 rounded-lg border border-line bg-sunken/80 px-3 py-1.5 text-xs font-medium text-ink-muted transition hover:border-line-strong hover:bg-surface hover:text-ink"
             >
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="hidden md:inline">Cari kelas, mata kuliah...</span>
-              <kbd className="hidden rounded border border-line-strong bg-surface px-1.5 py-0.5 font-sans text-[10px] font-semibold md:inline">
+              <kbd className="hidden rounded border border-line-strong bg-surface px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink-muted md:inline">
                 Ctrl K
               </kbd>
             </button>
@@ -62,6 +62,8 @@ export function Topbar({
 
           {notificationSlot}
 
+          <div className="mx-0.5 hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
+
           <DropdownMenu
             align="right"
             trigger={({ open, toggle }) => (
@@ -70,14 +72,16 @@ export function Topbar({
                 onClick={toggle}
                 aria-expanded={open}
                 aria-label={`Menu akun ${user.full_name}`}
-                className="flex items-center gap-2.5 rounded-lg p-1 text-left transition hover:bg-sunken sm:pr-2.5"
+                className="flex min-h-10 items-center gap-2.5 rounded-lg p-1 text-left transition hover:bg-sunken sm:pr-2.5"
               >
                 <Avatar name={user.full_name} photo={user.photo} size="md" />
                 <div className="hidden min-w-0 leading-tight sm:block">
                   <strong className="block max-w-[150px] truncate text-xs font-semibold text-ink">
                     {user.full_name}
                   </strong>
-                  <span className="block text-[11px] text-ink-muted">{ROLE_LABELS[user.role]}</span>
+                  <span className="block text-xs text-ink-muted">
+                    {ROLE_LABELS[user.role]}
+                  </span>
                 </div>
               </button>
             )}

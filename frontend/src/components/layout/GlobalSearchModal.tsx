@@ -1,4 +1,5 @@
-import { Search, X } from 'lucide-react';
+import { Loader2, Search, X } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -30,6 +31,7 @@ export function GlobalSearchModal() {
   const [activeIndex, setActiveIndex] = useState(0);
   const debouncedQuery = useDebounce(query.trim(), 250);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   const enabled = Boolean(user && !user.must_change_password);
 
@@ -56,6 +58,32 @@ export function GlobalSearchModal() {
     }
   }, [open]);
 
+  // Focus trap saat modal terbuka
+  useEffect(() => {
+    if (!open) return undefined;
+    const onTrap = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Tab' || !panelRef.current) return;
+      const focusables = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>(
+          'input:not([disabled]), button:not([disabled])',
+        ),
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0]!;
+      const last = focusables[focusables.length - 1]!;
+      const active = document.activeElement as HTMLElement | null;
+      if (event.shiftKey && (!active || active === first)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (!active || active === last)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onTrap);
+    return () => document.removeEventListener('keydown', onTrap);
+  }, [open]);
+
   useEffect(() => {
     if (!open || debouncedQuery.length < 2) {
       setResults([]);
@@ -77,7 +105,7 @@ export function GlobalSearchModal() {
               res.data.map((row) => ({
                 key: `class-${row.id}`,
                 title: row.label,
-                detail: `Kelas, ${row.lecturer_name}`,
+                detail: `Kelas · ${row.lecturer_name}`,
                 href: `/kelas/${row.id}`,
               })),
             )
@@ -93,7 +121,7 @@ export function GlobalSearchModal() {
               res.data.map((row) => ({
                 key: `student-${row.id}`,
                 title: row.name,
-                detail: `Mahasiswa ${row.nim}`,
+                detail: `Mahasiswa · ${row.nim}`,
                 href: `/mahasiswa/${row.id}`,
               })),
             )
@@ -109,7 +137,7 @@ export function GlobalSearchModal() {
               res.data.map((row) => ({
                 key: `lecturer-${row.id}`,
                 title: row.name,
-                detail: `Dosen ${row.nidn}`,
+                detail: `Dosen · ${row.nidn}`,
                 href: `/dosen/${row.id}`,
               })),
             )
@@ -125,8 +153,8 @@ export function GlobalSearchModal() {
               res.data.map((row) => ({
                 key: `course-${row.id}`,
                 title: row.name,
-                detail: `Mata kuliah ${row.code}`,
-                href: '/mata-kuliah',
+                detail: `Mata kuliah · ${row.code}`,
+                href: `/mata-kuliah?q=${encodeURIComponent(row.code)}`,
               })),
             )
             .catch(() => []),
@@ -177,20 +205,31 @@ export function GlobalSearchModal() {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-start justify-center p-4 pt-16 sm:pt-24">
-      <div
+    <div className="fixed inset-0 z-[90] flex items-start justify-center p-3.5 pt-12 sm:pt-20 short-landscape:pt-3">
+      <motion.div
         aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.14 }}
         onClick={() => setOpen(false)}
-        className="fixed inset-0 bg-slate-950/55 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-slate-950/60 backdrop-blur-[3px]"
       />
-      <div
+      <motion.div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label="Pencarian cepat"
-        className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-surface shadow-float"
+        initial={{ opacity: 0, scale: 0.97, y: -8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+        className="glass-elevated relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border"
       >
         <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-          <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          {isSearching ? (
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brand" aria-hidden="true" />
+          ) : (
+            <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          )}
           <input
             ref={inputRef}
             type="search"
@@ -205,19 +244,22 @@ export function GlobalSearchModal() {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Tutup pencarian"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:bg-sunken hover:text-ink"
+            className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-sunken hover:text-ink after:absolute after:-inset-1"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-2">
+        <div className="max-h-80 short-landscape:max-h-52 overflow-y-auto p-2">
           {debouncedQuery.length < 2 ? (
             <p className="px-3 py-6 text-center text-xs text-ink-muted">
               Ketik minimal 2 karakter untuk mencari di seluruh modul yang diizinkan.
             </p>
           ) : isSearching ? (
-            <p className="px-3 py-6 text-center text-xs text-ink-muted">Mencari…</p>
+            <div className="space-y-2 p-2" role="status">
+              <div className="h-10 animate-pulse rounded-xl bg-sunken" />
+              <div className="h-10 animate-pulse rounded-xl bg-sunken" />
+            </div>
           ) : results.length === 0 ? (
             <p className="px-3 py-6 text-center text-xs text-ink-muted">
               Tidak ada hasil untuk &ldquo;{debouncedQuery}&rdquo;.
@@ -236,14 +278,14 @@ export function GlobalSearchModal() {
                     )}
                   >
                     <strong className="truncate text-sm font-semibold">{item.title}</strong>
-                    <span className="shrink-0 text-xs text-ink-muted">{item.detail}</span>
+                    <span className="shrink-0 font-mono text-xs text-ink-muted">{item.detail}</span>
                   </button>
                 </li>
               ))}
             </ul>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>,
     document.body,
   );

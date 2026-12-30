@@ -44,8 +44,11 @@ def test_worker_membaca_berkas_menghitung_dan_membuat_laporan(world):
     assert (item.kind, item.status, item.valid_rows, len(item.errors)) == ("nilai", "committed", 2, 1)
     book = load_workbook(storage.folder("laporan") / f"{item.report}.xlsx")
     assert book.sheetnames == ["Laporan", "Ringkasan per kelas", "Baris yang dilewati"]
-    assert ("Mata Kuliah 1 A", "M2", "Mahasiswa 2", 40, 30, 50, 40, "E", "Gagal") in list(book["Laporan"].values)
-    assert list(book["Ringkasan per kelas"].values)[4][2:] == (2, 2, 60.1, 1, 1)
+    lap_rows = list(book["Laporan"].values)
+    m2_row = next(r for r in lap_rows if r[:6] == ("Mata Kuliah 1 A", "M2", "Mahasiswa 2", 40, 30, 50))
+    assert str(m2_row[6]).startswith("=IF(COUNT(") and str(m2_row[7]).startswith("=IF(") and str(m2_row[8]).startswith("=IF(")
+    ring_row = list(book["Ringkasan per kelas"].values)[4]
+    assert str(ring_row[2]).startswith("=COUNTIF(") and str(ring_row[4]).startswith("=IFERROR(ROUND(AVERAGEIFS(")
     assert "Gagal" in PdfReader(storage.folder("laporan") / f"{item.report}.pdf").pages[0].extract_text()
     assert not list(storage.folder("masuk").iterdir()) and len(list(storage.folder("selesai").iterdir())) == 1
     receivers = set(db.session.scalars(db.select(Notification.user_id).where(Notification.source == "Berkas masuk")))

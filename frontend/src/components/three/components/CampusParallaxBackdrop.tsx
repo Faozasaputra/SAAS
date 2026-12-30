@@ -127,12 +127,13 @@ export function CampusParallaxBackdrop({ isDark, playing }: CampusParallaxBackdr
     );
   });
 
-  // Hitung ukuran bidang di z = -3.2 agar tepat memenuhi frustum kamera perspektif
+  // Hitung ukuran bidang di z = -3.2 dengan margin aman (1.6x) agar tidak pernah terpotong
+  // saat kamera dirotasi/digeser maupun pada rasio layar ultra-lebar.
   const depthZ = -3.2;
   const dist = Math.abs(camera.position.z - depthZ);
   const fovRad =
     camera instanceof PerspectiveCamera ? (camera.fov * Math.PI) / 180 : (32 * Math.PI) / 180;
-  const planeHeight = 2 * Math.tan(fovRad / 2) * dist;
+  const planeHeight = 2 * Math.tan(fovRad / 2) * dist * 1.65;
   const aspect = size.height > 0 ? size.width / size.height : 1.5;
   const planeWidth = planeHeight * aspect;
 

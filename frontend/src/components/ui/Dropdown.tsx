@@ -55,7 +55,7 @@ export function Popover({
       {open && (
         <div
           className={cn(
-            'absolute top-[calc(100%+0.5rem)] z-50 max-h-[min(70vh,520px)] min-w-[220px] overflow-y-auto rounded-xl border border-line bg-elevated p-1.5 shadow-float',
+            'glass-elevated absolute top-[calc(100%+0.5rem)] z-50 max-h-[min(70vh,520px)] min-w-[220px] overflow-y-auto rounded-2xl border p-1.5',
             align === 'right' ? 'right-0' : 'left-0',
             panelClassName,
           )}

@@ -16,22 +16,29 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
 
   return (
     <div className="grid gap-1">
-      <div className="flex items-start gap-2.5">
+      <div className="flex min-h-7 items-start gap-2.5 py-0.5">
         <input
           ref={ref}
           id={inputId}
           type="checkbox"
           aria-invalid={Boolean(error) || undefined}
           className={cn(
-            'mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-line-strong accent-emerald-600 disabled:cursor-not-allowed disabled:opacity-55',
+            'mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer rounded border-line-strong accent-[rgb(var(--brand))] disabled:cursor-not-allowed disabled:opacity-55',
             className,
           )}
           {...props}
         />
         {label && (
-          <label htmlFor={inputId} className="cursor-pointer select-none text-sm font-medium text-ink">
+          <label
+            htmlFor={inputId}
+            className="cursor-pointer select-none text-sm font-medium text-ink"
+          >
             {label}
-            {description && <span className="mt-0.5 block text-xs font-normal text-ink-muted">{description}</span>}
+            {description && (
+              <span className="mt-0.5 block text-xs font-normal text-ink-muted">
+                {description}
+              </span>
+            )}
           </label>
         )}
       </div>
@@ -71,10 +78,10 @@ export function RadioCardGroup<T extends string>({
             <label
               key={opt.value}
               className={cn(
-                'relative flex cursor-pointer flex-col gap-0.5 rounded-xl border p-3.5 transition-colors',
+                'relative flex cursor-pointer flex-col gap-0.5 rounded-xl border p-3.5 transition-all',
                 selected
-                  ? 'border-brand bg-brand-soft/70 ring-1 ring-inset ring-brand'
-                  : 'border-line-strong bg-elevated hover:bg-sunken/70',
+                  ? 'border-brand bg-brand-soft/75 ring-1 ring-inset ring-brand shadow-xs'
+                  : 'border-line-strong bg-elevated hover:border-brand/40 hover:bg-sunken/70',
               )}
             >
               <input
@@ -104,12 +111,19 @@ export interface SwitchProps {
   disabled?: boolean;
 }
 
-export function Switch({ id, checked, onChange, label, description, disabled = false }: SwitchProps) {
+export function Switch({
+  id,
+  checked,
+  onChange,
+  label,
+  description,
+  disabled = false,
+}: SwitchProps) {
   const generatedId = useId();
   const switchId = id ?? generatedId;
 
   return (
-    <div className="flex items-center justify-between gap-4 py-2">
+    <div className="flex items-center justify-between gap-4 py-2.5">
       <div className="min-w-0">
         <label htmlFor={switchId} className="cursor-pointer text-sm font-semibold text-ink">
           {label}
@@ -124,9 +138,9 @@ export function Switch({ id, checked, onChange, label, description, disabled = f
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(
-          'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors',
+          'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors after:absolute after:-inset-2',
           'disabled:cursor-not-allowed disabled:opacity-55',
-          checked ? 'bg-brand' : 'bg-slate-300 dark:bg-slate-700',
+          checked ? 'bg-brand' : 'bg-line-strong',
         )}
       >
         <span
@@ -178,7 +192,7 @@ export function SegmentedControl<T extends string>({
             ? 'bg-danger-soft text-danger-ink'
             : opt.tone === 'warning'
               ? 'bg-warning-soft text-warning-ink'
-              : 'bg-brand text-white';
+              : 'bg-brand text-brand-on';
 
         return (
           <label
@@ -198,7 +212,7 @@ export function SegmentedControl<T extends string>({
             />
             <span
               className={cn(
-                'flex min-h-9 items-center justify-center px-3 py-1.5 text-xs font-semibold transition-colors',
+                'flex min-h-9 max-sm:min-h-10 items-center justify-center px-3 py-1.5 text-xs font-semibold transition-colors',
                 selected ? activeTone : 'text-ink-muted hover:bg-sunken hover:text-ink',
               )}
             >

@@ -22,24 +22,24 @@ export function ProgressRing({
   const clamped = percent === null ? 0 : Math.max(0, Math.min(100, percent));
   const strokeColor =
     zone === 'kurang'
-      ? 'stroke-red-300'
+      ? 'stroke-red-600 dark:stroke-red-400'
       : zone === 'mendekati'
-        ? 'stroke-amber-300'
-        : 'stroke-lime-300';
+        ? 'stroke-amber-500 dark:stroke-amber-300'
+        : 'stroke-brand';
 
   return (
     <Link
       to={href}
       aria-label={`${caption} ${centerLabel}, ${detail}`}
-      className="flex min-w-[152px] flex-1 flex-col items-center gap-2 rounded-2xl border border-white/15 bg-slate-950/30 p-3.5 text-center text-white transition hover:bg-slate-950/45 sm:min-w-[172px]"
+      className="hero-glass-panel group flex min-w-[144px] flex-1 flex-col items-center gap-2 rounded-2xl border p-4 text-center shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/45 hover:shadow-card sm:min-w-[168px]"
     >
-      <svg viewBox="0 0 120 120" aria-hidden="true" className="h-28 w-28">
+      <svg viewBox="0 0 120 120" aria-hidden="true" className="h-24 w-24 sm:h-28 sm:w-28">
         <circle
           cx={60}
           cy={60}
           r={50}
           pathLength={100}
-          className="fill-none stroke-white/20"
+          className="fill-none stroke-slate-300/70 dark:stroke-white/15"
           strokeWidth={10}
         />
         {percent !== null && percent > 0 && (
@@ -62,14 +62,14 @@ export function ProgressRing({
           x={60}
           y={67}
           textAnchor="middle"
-          className="fill-white font-display text-[22px] font-bold tracking-tight"
+          className="fill-current font-display text-[22px] font-extrabold tracking-tight text-ink"
         >
           {centerLabel}
         </text>
       </svg>
       <div className="space-y-0.5">
-        <span className="block text-xs font-semibold text-white">{caption}</span>
-        <small className="block text-[11px] text-emerald-100/85">{detail}</small>
+        <span className="block text-xs font-bold text-ink group-hover:text-brand">{caption}</span>
+        <small className="block text-xs text-ink-muted">{detail}</small>
       </div>
     </Link>
   );

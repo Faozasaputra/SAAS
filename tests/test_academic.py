@@ -195,7 +195,8 @@ def test_semua_laporan_bisa_dibuka(api, world):
         pdf = PdfReader(io.BytesIO(client.get(f"/api/reports/{kind}?format=pdf").data))
         assert "Laporan" in pdf.pages[0].extract_text()
     rows = list(load_workbook(io.BytesIO(client.get("/api/reports/nilai?format=xlsx").data)).active.values)
-    assert ("Mata Kuliah 1 A", "M1", "Mahasiswa 1", 80, 70, 90, 80, "B", "Lulus") in rows
+    m1_row = next(r for r in rows if r[:6] == ("Mata Kuliah 1 A", "M1", "Mahasiswa 1", 80, 70, 90))
+    assert str(m1_row[6]).startswith("=IF(COUNT(") and str(m1_row[7]).startswith("=IF(") and str(m1_row[8]).startswith("=IF(")
 
 
 def test_export_mencegah_formula_excel():

@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber';
-import { useRef, useState } from 'react';
-import type { Group, Mesh } from 'three';
+import { useEffect, useRef } from 'react';
+import type { Group } from 'three';
+import { ResearchAtom3D } from '../models/AcademicResearchModels';
 import type { SystemBeaconMetrics } from '../utils/attendanceSceneMath';
 
 export interface SystemStatusBeacon3DProps {
@@ -12,9 +13,8 @@ export interface SystemStatusBeacon3DProps {
 }
 
 /**
- * Suar 3D Pemantauan Sistem & Otomatisasi pada Dashboard Administrator.
- * Menampilkan status aktual heartbeat worker APScheduler serta satelit indikator
- * sesuai jumlah alert kritis/peringatan nyata dari GET /api/dashboard.
+ * Suar 3D Model Atom Riset Pemantauan Worker & Alert:
+ * Lintasan elektron berputar aktif saat worker menyala, dilengkapi satelit alert nyata di orbit luar.
  */
 export function SystemStatusBeacon3D({
   metrics,
@@ -23,18 +23,18 @@ export function SystemStatusBeacon3D({
   onHoverChange,
   onSelect,
 }: SystemStatusBeacon3DProps) {
-  const ringRef = useRef<Group | null>(null);
-  const coreRef = useRef<Mesh | null>(null);
-  const [hovered, setHovered] = useState(false);
+  const alertRingRef = useRef<Group | null>(null);
 
-  useFrame((state, delta) => {
-    const t = state.clock.elapsedTime;
-    if (ringRef.current && playing && metrics.workerOnline) {
-      ringRef.current.rotation.y += delta * 0.9;
-    }
-    if (coreRef.current && playing) {
-      const pulse = metrics.workerOnline ? 1 + Math.sin(t * 2.6) * 0.08 : 0.95;
-      coreRef.current.scale.setScalar(hovered ? pulse * 1.15 : pulse);
+  useEffect(() => {
+    return () => {
+      if (typeof document !== 'undefined') document.body.style.cursor = '';
+    };
+  }, []);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    if (alertRingRef.current && playing && metrics.workerOnline) {
+      alertRingRef.current.rotation.y += dt * 0.75;
     }
   });
 
@@ -42,75 +42,42 @@ export function SystemStatusBeacon3D({
     const angle = (idx / Math.max(metrics.orbitNodeCount, 1)) * Math.PI * 2;
     return {
       key: idx,
-      x: Math.cos(angle) * 0.44,
-      z: Math.sin(angle) * 0.44,
+      x: Math.cos(angle) * 0.52,
+      z: Math.sin(angle) * 0.52,
       isCritical: idx < metrics.criticalAlerts,
     };
   });
 
   return (
     <group position={position}>
-      {/* Tiang Penyangga Suar */}
-      <mesh position={[0, 0.35, 0]}>
-        <cylinderGeometry args={[0.04, 0.07, 0.7, 12]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.5} metalness={0.3} />
+      {/* Pedestal Laboratorium / Akademik */}
+      <mesh position={[0, 0.24, 0]}>
+        <cylinderGeometry args={[0.06, 0.14, 0.48, 24]} />
+        <meshStandardMaterial color="#1e293b" roughness={0.35} metalness={0.35} />
       </mesh>
 
-      {/* Inti Kristal Status Worker */}
-      <mesh
-        ref={coreRef}
-        position={[0, 0.95, 0]}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHovered(true);
-          if (typeof document !== 'undefined') {
-            document.body.style.cursor = 'pointer';
-          }
-          onHoverChange(true);
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          setHovered(false);
-          if (typeof document !== 'undefined') {
-            document.body.style.cursor = '';
-          }
-          onHoverChange(false);
-        }}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect();
-        }}
-      >
-        <octahedronGeometry args={[0.24, 0]} />
-        <meshPhysicalMaterial
-          color={metrics.beaconColor}
-          emissive={metrics.beaconColor}
-          emissiveIntensity={hovered ? 0.75 : 0.42}
-          roughness={0.15}
-          clearcoat={1}
-        />
-      </mesh>
+      {/* Model Atom Riset sebagai Indikator Status Worker */}
+      <ResearchAtom3D
+        position={[0, 0.92, 0]}
+        scale={0.62}
+        accentColor={metrics.beaconColor}
+        secondaryColor="#38bdf8"
+        playing={playing && metrics.workerOnline}
+        onHoverChange={onHoverChange}
+        onClick={onSelect}
+      />
 
-      {/* Cincin Orbit & Satelit Alert Nyata */}
-      <group ref={ringRef} position={[0, 0.95, 0]} rotation={[0.25, 0, 0.15]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.44, 0.015, 10, 36]} />
-          <meshStandardMaterial
-            color={metrics.beaconColor}
-            emissive={metrics.beaconColor}
-            emissiveIntensity={0.25}
-            transparent
-            opacity={metrics.workerOnline ? 0.85 : 0.4}
-          />
-        </mesh>
-
+      {/* Satelit Alert Nyata di Orbit Dasar */}
+      <group ref={alertRingRef} position={[0, 0.92, 0]} rotation={[0.18, 0, 0.1]}>
         {satellites.map((sat) => (
           <mesh key={sat.key} position={[sat.x, 0, sat.z]}>
-            <sphereGeometry args={[0.055, 10, 10]} />
-            <meshStandardMaterial
-              color={sat.isCritical ? '#f87171' : '#fbbf24'}
+            <sphereGeometry args={[0.055, 16, 16]} />
+            <meshPhysicalMaterial
+              color={sat.isCritical ? '#fca5a5' : '#fde68a'}
               emissive={sat.isCritical ? '#ef4444' : '#f59e0b'}
-              emissiveIntensity={0.6}
+              emissiveIntensity={0.75}
+              roughness={0.1}
+              clearcoat={1}
             />
           </mesh>
         ))}

@@ -1,5 +1,6 @@
+import { Sparkles } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { ChevronLeft, ChevronRight, Cuboid, BarChart2, Pause, Play } from 'lucide-react';
+import { BarChart2, ChevronLeft, ChevronRight, Cuboid, Pause, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Group, PerspectiveCamera } from 'three';
@@ -16,7 +17,7 @@ import { ThresholdLimitPlane } from '../components/ThresholdLimitPlane';
 import { RestrainedOrbitControls } from '../controls/RestrainedOrbitControls';
 import { useWebGLSupport } from '../hooks/useWebGLSupport';
 import { StudioAcademicLights } from '../lights/StudioAcademicLights';
-import { SaasEmblemModel } from '../models/SaasEmblemModel';
+import { GraduationCap3D, StackedTextbooks3D } from '../models/AcademicResearchModels';
 import {
   computeAttendanceBars3D,
   computeSystemBeaconMetrics,
@@ -84,20 +85,28 @@ function DashboardPodiumAssembly({
 
   return (
     <group ref={assemblyRef} rotation={[0, -0.14, 0]}>
-      {/* Lantai Podium Utama */}
+      {/* Lantai Podium Kaca Frosted Reflektif */}
       <mesh position={[0, -0.045, 0]}>
-        <boxGeometry args={[fullFloorWidth, 0.08, 1.82]} />
-        <meshStandardMaterial color="#1f3f36" roughness={0.48} metalness={0.12} />
+        <boxGeometry args={[fullFloorWidth, 0.08, 1.88]} />
+        <meshPhysicalMaterial
+          color="#12352d"
+          emissive="#064e3b"
+          emissiveIntensity={0.18}
+          roughness={0.14}
+          metalness={0.22}
+          clearcoat={1}
+          clearcoatRoughness={0.08}
+          transparent
+          opacity={0.86}
+        />
       </mesh>
 
-      {/* Model 3D GLB Lambang Akademik SAAS di Sisi Kiri Podium */}
-      <SaasEmblemModel
-        position={[emblemX, 0.52, 0]}
-        scale={0.34}
-        playing={playing}
-      />
+      {/* Tumpukan Buku Akademik & Topi Toga Wisuda di Sisi Kiri Podium */}
+      <group position={[emblemX, 0, 0]}>
+        <StackedTextbooks3D position={[0, 0, 0]} scale={0.68} />
+        <GraduationCap3D position={[0, 0.66, 0]} scale={0.44} playing={playing} />
+      </group>
 
-      {/* Balok Kaca Kehadiran per Kelas */}
       {bars.map((bar, idx) => (
         <AttendanceGlassBar
           key={bar.id}
@@ -111,10 +120,8 @@ function DashboardPodiumAssembly({
         />
       ))}
 
-      {/* Bidang Ambang Batas Minimum Kehadiran */}
       <ThresholdLimitPlane threshold={threshold} width={podiumWidth} />
 
-      {/* Suar Pemantauan Worker & Alert Sistem di Sisi Kanan Podium */}
       <SystemStatusBeacon3D
         metrics={beaconMetrics}
         position={[beaconX, 0, 0]}
@@ -144,7 +151,13 @@ export default function AdminAttendanceScene({
   const webglSupported = useWebGLSupport();
   const motion = usePreferencesStore((s) => s.motion);
 
-  const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
+  // Pada layar portrait ponsel sempit (< 640px), mulai dari 2D supaya scroll satu tangan mulus
+  const [viewMode, setViewMode] = useState<'3d' | '2d'>(() => {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      return window.matchMedia('(max-width: 639px)').matches ? '2d' : '3d';
+    }
+    return '3d';
+  });
   const [pageIndex, setPageIndex] = useState(0);
   const [hoveredBar, setHoveredBar] = useState<ComputedAttendanceBar3D | null>(null);
   const [beaconHovered, setBeaconHovered] = useState(false);
@@ -171,11 +184,11 @@ export default function AdminAttendanceScene({
       <div className="relative flex h-full flex-col">
         <FlatAttendanceBars2D classes={classes} threshold={threshold} />
         {webglSupported && computed.measuredCount > 0 && (
-          <div className="mt-2 flex justify-end">
+          <div className="mt-2.5 flex justify-end">
             <button
               type="button"
               onClick={() => setViewMode('3d')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-slate-950/45 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 transition hover:bg-white/10"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-brand/30 bg-brand-soft px-3 py-1.5 text-xs font-semibold text-brand-ink transition hover:bg-brand hover:text-brand-on"
             >
               <Cuboid className="h-3.5 w-3.5" aria-hidden="true" />
               Tampilan 3D
@@ -193,29 +206,29 @@ export default function AdminAttendanceScene({
   const fullSceneWidth = computed.podiumWidth + 2.2;
 
   return (
-    <div className="relative flex h-full min-h-[265px] flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-slate-950/40 backdrop-blur-sm">
+    <div className="relative flex h-full min-h-[268px] flex-col justify-between overflow-hidden rounded-xl border border-slate-800 bg-slate-950/90 text-slate-100 shadow-card">
       {/* Header Kontrol & Info Batas Kehadiran */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 pt-3 text-xs">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-white">Kehadiran & status sistem 3D</span>
-          <span className="rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[11px] font-medium text-amber-200">
+          <span className="font-semibold text-white">Kehadiran &amp; riset akademik 3D</span>
+          <span className="rounded-full border border-amber-400/35 bg-amber-400/15 px-2.5 py-0.5 text-xs font-semibold text-amber-200">
             Batas {formatPercent(threshold)}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
           {computed.totalPages > 1 && (
-            <div className="flex items-center gap-1 rounded-lg border border-white/15 bg-slate-950/50 px-1.5 py-0.5 text-[11px] text-slate-200">
+            <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-slate-900/80 px-1 py-0.5 text-xs text-slate-200">
               <button
                 type="button"
                 aria-label="Kelompok kelas sebelumnya"
                 disabled={computed.safePage <= 0}
                 onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
-                className="p-0.5 disabled:opacity-40"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg transition hover:bg-white/10 disabled:opacity-40"
               >
-                <ChevronLeft className="h-3.5 w-3.5" />
+                <ChevronLeft className="h-4 w-4" />
               </button>
-              <span className="tabular-nums">
+              <span className="px-1 font-mono tabular-nums">
                 {computed.safePage + 1}/{computed.totalPages}
               </span>
               <button
@@ -225,9 +238,9 @@ export default function AdminAttendanceScene({
                 onClick={() =>
                   setPageIndex((p) => Math.min(computed.totalPages - 1, p + 1))
                 }
-                className="p-0.5 disabled:opacity-40"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg transition hover:bg-white/10 disabled:opacity-40"
               >
-                <ChevronRight className="h-3.5 w-3.5" />
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           )}
@@ -235,17 +248,17 @@ export default function AdminAttendanceScene({
           <button
             type="button"
             onClick={handleToggleMotion}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-slate-950/50 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:bg-white/10"
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/80 px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
           >
             {playing ? (
               <>
-                <Pause className="h-3 w-3" aria-hidden="true" />
-                Jeda animasi
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                Jeda
               </>
             ) : (
               <>
-                <Play className="h-3 w-3" aria-hidden="true" />
-                Putar animasi
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                Putar
               </>
             )}
           </button>
@@ -253,16 +266,16 @@ export default function AdminAttendanceScene({
           <button
             type="button"
             onClick={() => setViewMode('2d')}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-slate-950/50 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:bg-white/10"
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-xl border border-white/15 bg-slate-900/80 px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
           >
-            <BarChart2 className="h-3 w-3" aria-hidden="true" />
+            <BarChart2 className="h-3.5 w-3.5" aria-hidden="true" />
             2D
           </button>
         </div>
       </div>
 
       {/* Kanvas 3D R3F */}
-      <div className="h-[220px] w-full sm:h-[235px]">
+      <div className="h-[215px] w-full touch-pan-y sm:h-[230px]">
         <ThreeCanvasShell
           ariaLabel={ariaSummary}
           playing={playing}
@@ -289,8 +302,18 @@ export default function AdminAttendanceScene({
             }
           />
 
+          <Sparkles
+            count={28}
+            scale={[fullSceneWidth + 1.6, 3.6, 2.8]}
+            position={[0, 1.5, 0]}
+            size={2.8}
+            speed={playing ? 0.35 : 0}
+            opacity={0.75}
+            color="#a7f3d0"
+          />
+
           <AmbientDustParticles
-            count={68}
+            count={16}
             width={fullSceneWidth + 2}
             height={4.2}
             depth={3.6}
@@ -300,14 +323,14 @@ export default function AdminAttendanceScene({
         </ThreeCanvasShell>
       </div>
 
-      {/* Tooltip Interaktif (Balok Kelas atau Suar Pemantauan Sistem) */}
-      <div className="relative z-10 min-h-[34px] border-t border-white/10 bg-slate-950/55 px-4 py-1.5 text-xs text-slate-200">
+      {/* Panel Akses Keyboard & Ringkasan Interaktif */}
+      <div className="relative z-10 space-y-1.5 border-t border-white/10 bg-slate-950/75 px-4 py-2 text-xs text-slate-200">
         {hoveredBar ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <strong className="font-semibold text-white">{hoveredBar.label}</strong>
             <span>
               Kehadiran <strong>{formatPercent(hoveredBar.percent)}</strong> ·{' '}
-              {hoveredBar.risk} peserta di bawah batas (klik untuk rincian)
+              {hoveredBar.risk} peserta di bawah batas
             </span>
           </div>
         ) : beaconHovered ? (
@@ -319,15 +342,26 @@ export default function AdminAttendanceScene({
             </strong>
             <span>
               Hari ini {beaconMetrics.todaySuccessRuns} berhasil,{' '}
-              {beaconMetrics.todayFailedRuns} gagal · {beaconMetrics.totalOpenAlerts}{' '}
-              alert terbuka
+              {beaconMetrics.todayFailedRuns} gagal · {beaconMetrics.totalOpenAlerts} alert terbuka
             </span>
           </div>
         ) : (
-          <span className="text-[11px] text-slate-400">
-            Geser untuk memutar sudut kamera · Arahkan kursor ke balok kelas atau suar kanan
-            untuk detail
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {computed.bars.map((bar) => (
+              <button
+                key={bar.id}
+                type="button"
+                onFocus={() => setHoveredBar(bar)}
+                onBlur={() => setHoveredBar(null)}
+                onMouseEnter={() => setHoveredBar(bar)}
+                onMouseLeave={() => setHoveredBar(null)}
+                onClick={() => navigate(`/kelas/${bar.id}#kehadiran`)}
+                className="rounded-md border border-white/15 bg-white/5 px-2 py-0.5 text-xs font-medium text-slate-200 transition hover:border-emerald-400/50 hover:bg-emerald-500/15 hover:text-white"
+              >
+                {bar.short} · {formatPercent(bar.percent)}
+              </button>
+            ))}
+          </div>
         )}
       </div>
     </div>

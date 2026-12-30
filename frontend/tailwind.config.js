@@ -10,8 +10,29 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Inter"', '"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+        sans: [
+          '"Plus Jakarta Sans"',
+          'system-ui',
+          '-apple-system',
+          '"Segoe UI"',
+          'sans-serif',
+        ],
+        display: [
+          '"Plus Jakarta Sans"',
+          'system-ui',
+          '-apple-system',
+          '"Segoe UI"',
+          'sans-serif',
+        ],
+        editorial: ['"Newsreader"', 'Georgia', 'Cambria', '"Times New Roman"', 'serif'],
+        mono: [
+          '"JetBrains Mono"',
+          '"Cascadia Mono"',
+          'ui-monospace',
+          'SFMono-Regular',
+          'Consolas',
+          'monospace',
+        ],
       },
       colors: {
         canvas: 'rgb(var(--bg-canvas) / <alpha-value>)',
@@ -35,8 +56,18 @@ export default {
         brand: {
           DEFAULT: 'rgb(var(--brand) / <alpha-value>)',
           hover: 'rgb(var(--brand-hover) / <alpha-value>)',
+          on: 'rgb(var(--brand-on) / <alpha-value>)',
           soft: 'rgb(var(--brand-soft) / <alpha-value>)',
           ink: 'rgb(var(--brand-ink) / <alpha-value>)',
+        },
+        sidebar: {
+          DEFAULT: 'rgb(var(--sidebar-bg) / <alpha-value>)',
+          elevated: 'rgb(var(--sidebar-elevated) / <alpha-value>)',
+          line: 'rgb(var(--sidebar-border) / <alpha-value>)',
+          ink: 'rgb(var(--sidebar-ink) / <alpha-value>)',
+          muted: 'rgb(var(--sidebar-muted) / <alpha-value>)',
+          active: 'rgb(var(--sidebar-active-bg) / <alpha-value>)',
+          'active-ink': 'rgb(var(--sidebar-active-ink) / <alpha-value>)',
         },
         success: {
           DEFAULT: 'rgb(var(--status-success) / <alpha-value>)',
@@ -60,20 +91,30 @@ export default {
         },
       },
       borderRadius: {
-        sm: '0.5rem',
-        md: '0.6875rem',
-        lg: '0.875rem',
-        xl: '1.125rem',
-        '2xl': '1.375rem',
+        xs: '0.25rem',
+        sm: '0.4375rem',
+        md: '0.5625rem',
+        lg: '0.75rem',
+        xl: '0.9375rem',
+        '2xl': '1.125rem',
       },
       boxShadow: {
         xs: 'var(--shadow-xs)',
         card: 'var(--shadow-card)',
+        'card-hover': 'var(--shadow-card-hover)',
         float: 'var(--shadow-float)',
       },
       spacing: {
-        sidebar: '16.25rem',
+        sidebar: '16rem',
         'sidebar-collapsed': '4.5rem',
+      },
+      screens: {
+        'mobile-landscape': {
+          raw: '(orientation: landscape) and (min-width: 560px) and (max-width: 1023.98px)',
+        },
+        'short-landscape': {
+          raw: '(orientation: landscape) and (max-height: 520px) and (max-width: 1023.98px)',
+        },
       },
     },
   },
